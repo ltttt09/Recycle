@@ -26,7 +26,7 @@
 
 ## 3. 仓库与目录结构
 
-项目采用 GitHub monorepo（单仓库多模块）管理。仓库名为 `Recycle`（https://github.com/ltttt09/Recycle），默认分支 `main`；本地 `main` 基线和 `docs/project-norms` 规范分支推送到该仓库，规范分支待评审。模块与分支评审稿见 [docs/modules-and-branches.md](docs/modules-and-branches.md)。
+项目采用 GitHub monorepo（单仓库多模块）管理。仓库名为 `Recycle`（https://github.com/ltttt09/Recycle），默认分支 `main`；本地 `main` 基线和 `docs/project-norms` 规范分支已推送到该仓库，规范分支待评审。模块与分支评审稿见 [docs/modules-and-branches.md](docs/modules-and-branches.md)。
 
 ```text
 .
@@ -183,7 +183,7 @@ AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名�
 - [x] 后端 RuoYi-Vue 3.9.3、管理端 RuoYi-Vue3 3.9.3、小程序原生骨架、AI FastAPI 骨架已初始化。
 - [x] `ruoyi-business` 模块、MyBatis-Plus 3.5.19、逻辑删除、健康检查已接入并验证。
 - [x] MySQL、Redis、后端 8080、前端 80、AI 8000 本地联调通过。
-- [x] 工作区已初始化为本地 Git monorepo，`main` 为基线分支，当前规范稿在 `docs/project-norms` 分支待评审。
+- [x] 工作区已初始化为 Git monorepo，`main` 为基线分支；GitHub 仓库 `https://github.com/ltttt09/Recycle` 已创建，`main` 与 `docs/project-norms` 分支已推送，规范稿待评审。
 - [ ] 模块与分支方案评审通过并合并到 `main`。
 - [ ] 首个业务功能开发（按需求分析报告和接口设计推进）。
 

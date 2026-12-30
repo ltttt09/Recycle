@@ -1,6 +1,6 @@
 # 开发前准备记录
 
-> 2026-12-30 仓库统一说明：工作区已初始化为 GitHub monorepo 本地基线（`main` 初始提交 `93ea598`），规范稿在 `docs/project-norms` 分支，GitHub 仓库已创建（`https://github.com/ltttt09/Recycle.git`），`main` 与 `docs/project-norms` 分支待推送/评审；《项目模块与 GitHub 分支方案》待评审。原 `backend/.git`、`frontend/.git` 独立克隆元数据已备份到工作区外（`C:\Users\suann\.capy\work\git-backup`），上游版本以上表 commit 记录为准；后续统一在根仓库按 `docs/modules-and-branches.md` 的分支策略开发。
+> 2026-12-30 仓库统一说明：工作区已初始化为 GitHub monorepo 本地基线（`main` 初始提交 `93ea598`），规范稿在 `docs/project-norms` 分支，GitHub 仓库已创建（`https://github.com/ltttt09/Recycle.git`），`main` 与 `docs/project-norms` 分支已推送；《项目模块与 GitHub 分支方案》待评审。原 `backend/.git`、`frontend/.git` 独立克隆元数据已备份到工作区外（`C:\Users\suann\.capy\work\git-backup`），上游版本以上表 commit 记录为准；后续统一在根仓库按 `docs/modules-and-branches.md` 的分支策略开发。
 
 ## 1. 工作区
 

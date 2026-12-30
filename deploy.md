@@ -167,7 +167,7 @@ server {
 
 ## 10. GitHub 仓库设置清单
 
-GitHub 仓库已创建：`https://github.com/ltttt09/Recycle.git`（默认分支 `main`）。首次推送后由项目负责人完成以下设置：
+GitHub 仓库已创建：`https://github.com/ltttt09/Recycle.git`（默认分支 `main`），并已完成首次推送；请项目负责人完成以下设置：
 
 1. 确认仓库 `Recycle` 默认分支为 `main`，按实训要求确认公开/私有。
 2. 将本地 `main` 推送为远端 `main`；推送前确认 `git status` 干净、无密钥和忽略目录。

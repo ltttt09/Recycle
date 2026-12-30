@@ -10,7 +10,7 @@
 - 采用 GitHub **monorepo（单仓库多模块）**：后端、管理端、小程序、AI 服务、文档、脚本、测试放在同一个仓库，便于统一版本、统一评审和一体化交付。
 - 仓库名：`Recycle`，地址：`https://github.com/ltttt09/Recycle.git`，默认分支：`main`。
 - 默认分支：`main`，保持随时可发布。
-- 当前本地状态：已在 `D:\实训项目` 初始化 Git 仓库，`main` 为基线分支（初始提交 `93ea598`，环境模板补充 `f237af4`），规范稿在 `docs/project-norms` 分支；GitHub 远程仓库已创建，`main` 与 `docs/project-norms` 分支待推送/评审。
+- 当前本地状态：已在 `D:\实训项目` 初始化 Git 仓库，`main` 为基线分支（初始提交 `93ea598`，环境模板补充 `f237af4`），规范稿在 `docs/project-norms` 分支；GitHub 远程仓库已创建，`main` 与 `docs/project-norms` 分支已推送，规范稿待评审。
 - 上游基线：`backend/` 来自 RuoYi-Vue 3.9.3（commit `e7e155063cfd8d6993625835b5bd3910260cc981`），`frontend/` 来自 RuoYi-Vue3 3.9.3 typescript 分支（commit `91d65691c9f0d9648f1a43088035cd411d19e7c4`）。原独立克隆的 git 元数据已备份到工作区外，上游版本以 `docs/development-setup.md` 记录为准。
 
 ## 2. 模块划分
@@ -80,7 +80,7 @@
 2. 至少 1 名非作者评审；涉及模块边界、数据库、权限、公共接口、部署或 AI 模型/提示词的改动，需 A 与对应模块负责人共同确认。
 3. 评审意见全部关闭后合并；作者不能自审自批，禁止绕过评审。
 4. 合并后删除分支；在 `docs/modules-and-branches.md` 的评审记录表登记模块/分支类评审结论。
-5. 当前本地评审方式：`git diff main...docs/project-norms` 查看规范稿；评审通过后合并到 `main` 并推送 GitHub。
+5. 当前评审方式：`git diff main...docs/project-norms` 查看规范稿，或在 GitHub 打开 PR：`https://github.com/ltttt09/Recycle/pull/new/docs/project-norms`；评审通过后合并到 `main`。
 
 ### 4.3 评审检查清单
 
@@ -97,7 +97,7 @@
 
 | 版本 | 日期 | 评审内容 | 评审人 | 结论 | 备注 |
 |---|---|---|---|---|---|
-| v1.0 | 2026-12-30 | 项目模块、GitHub 仓库形态、分支策略、模块负责人 | A、B、C | 待评审 | 首次评审稿；通过后合并到 `main` 并推送 GitHub |
+| v1.0 | 2026-12-30 | 项目模块、GitHub 仓库形态、分支策略、模块负责人 | A、B、C | 待评审 | 已推送 GitHub，PR 待评审；通过后合并到 `main` |
 
 > 评审通过时，将“待评审”改为“通过”，补充评审日期、评审人和意见；未通过则记录修改项并升版本号重新评审。
 
@@ -107,7 +107,7 @@
 
 1. 使用已创建的 GitHub 仓库 `Recycle`（`https://github.com/ltttt09/Recycle.git`），默认分支 `main`。
 2. 本地检查：`git status` 干净、无密钥、无 `node_modules`/`target`/`.venv`；确认 `.gitignore` 生效。
-3. 添加远端：`git remote add origin https://github.com/ltttt09/Recycle.git`；先推送 `main`，再推送 `docs/project-norms` 规范分支。
+3. 远端 `origin` 已添加并推送 `main` 与 `docs/project-norms` 分支；评审通过后合并到 `main`。
 4. 开启 `main` 保护：禁止直接推送、禁止强推、禁止删除，PR 至少 1 人评审通过。
 5. 添加 A/B/C 为开发者，配置模块负责人；开启 PR 评审。
 6. 可选：配置 GitHub Actions 或本地脚本执行后端构建、前端构建、AI 测试、冒烟检查。
