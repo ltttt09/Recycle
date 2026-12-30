@@ -86,10 +86,10 @@ sequenceDiagram
 | 缓存 | `RedisCache` / 若依参数、字典缓存 | 读多写少；先写库后删缓存；key 带 TTL |
 | 幂等防重 | `@RepeatSubmit` | 写接口防重复提交；跨实例互斥如需要基于 Redis 实现并评审 |
 | AI 服务 | `ai/` FastAPI + 后端代理 | 前端不直连 AI；超时/重试/降级/审计 |
-| 数据库初始化 | `scripts/init-db.ps1` / `backend/sql/` | `utf8mb4` 导入基线 SQL；业务 SQL 版本化 |
+| 数据库初始化 | `backend/sql/` | `utf8mb4` 导入基线 SQL；业务 SQL 版本化 |
 | 文件存储 | 若依本地上传（`ruoyi.profile` / `/profile/**`） | 当前不引入 x-file-storage；对象存储后续评审 |
 | 接口文档 | springdoc / Swagger UI | 新业务 Controller/DTO/VO 加 `@Tag`、`@Operation`、`@Schema` |
-| 主题与多语言 | `docs/theme-and-i18n.md` | 管理端 CSS 变量/暗黑模式；i18n 规划 `zh-CN` / `en-US` |
+| 主题与多语言 | `frontend/` / `miniprogram/` | 管理端 CSS 变量/暗黑模式；i18n 规划 `zh-CN` / `en-US` |
 
 ## 4. 多端接口
 
@@ -103,5 +103,5 @@ sequenceDiagram
 ## 5. 当前边界与待建设
 
 - 业务功能尚未开始：`ruoyi-business` 目前只有健康检查和 MyBatis-Plus 配置，业务表/接口按需求分析报告和接口设计推进。
-- AI 服务目前只有 `/health`；识别模型、提示词、评估集和调用链待建设，按 `agents.md` 登记。
+- AI 服务目前只有 `/health`；识别模型、提示词、评估集和调用链待建设，并在项目文档中登记。
 - 多租户、Flyway、对象存储、Docker Compose、独立认证模块均未引入；如需要先新增 ADR 并评审，不直接照搬模板假设。

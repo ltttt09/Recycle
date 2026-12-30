@@ -7,7 +7,7 @@
 
 1. **新业务一律放在 `backend/ruoyi-business/`**，不直接修改若依原有模块（`ruoyi-admin`、`ruoyi-framework`、`ruoyi-system`、`ruoyi-common`、`ruoyi-quartz`、`ruoyi-generator`）的 Java 代码和资源；若依原有模块只做缺陷修复和版本升级。
 2. 每个业务域在 `ruoyi-business` 内拥有 `controller` / `service` / `service/impl` / `mapper` / `dao` / `domain` / `domain/vo` / `config`，包名 `com.ruoyi.business.<业务域>`；公共工具、常量、注解优先复用 `ruoyi-common`，不重复造轮子。
-3. `ruoyi-admin` 只作为后台管理系统 Web 入口；根 `pom.xml` 的 `modules` 和 `ruoyi-admin/pom.xml` 的依赖只做最小追加；需要新增 Maven 子模块（如 `ruoyi-ai`）时，先修改 `docs/modules-and-branches.md` 并评审。
+3. `ruoyi-admin` 只作为后台管理系统 Web 入口；根 `pom.xml` 的 `modules` 和 `ruoyi-admin/pom.xml` 的依赖只做最小追加；需要新增 Maven 子模块（如 `ruoyi-ai`）时，先更新 `docs/architecture.md` 并评审。
 4. 多端接口：当前管理端与小程序端统一使用后端 `/business/**` 业务前缀；如后续需要按端拆分（如 `/app/v1/**`、`/pc/v1/**`），先评审并在 Controller 按端分包，不同端的鉴权、入参、出参独立演进。
 5. 依赖方向：`ruoyi-business` → `ruoyi-framework` → `ruoyi-system` → `ruoyi-common`；禁止反向依赖，禁止业务模块依赖 `ruoyi-admin`，禁止重复 `@ComponentScan` / `@MapperScan` 或覆盖 `DataSource` / `SqlSessionFactory` / `SecurityFilterChain` 等基础 Bean。
 6. 认证与登录复用若依现有 `SysLoginService`、`TokenService`、`JwtAuthenticationTokenFilter` 和 JWT/Redis 会话体系；当前不新建独立认证模块，不另写一套登录/令牌逻辑。
@@ -73,7 +73,7 @@
 | 12000-12999 | 回收业务（批次/识别/复核） | 待业务设计分配 |
 | 13000-13999 | 行情/计价 | 待业务设计分配 |
 
-4. 前端优先按 `code` 映射本地化提示，找不到再显示后端 `msg`；后端文案变化不影响前端多语言（见 `docs/theme-and-i18n.md`）。
+4. 前端优先按 `code` 映射本地化提示，找不到再显示后端 `msg`；后端文案变化不影响前端多语言。
 
 ## 7. 幂等、锁与缓存 Key
 
@@ -91,13 +91,13 @@
 3. 联调禁止 mock：开发即对接真实接口；接口未就绪时先按契约定义，页面只做空状态占位；所有请求走 `src/utils/request.ts`（小程序走 `utils/request.js`），页面不直接调 axios、不拼接 `VITE_APP_BASE_API`。
 4. 新业务按业务域放 `src/views/<业务域>`、`src/api/<业务域>`、`src/types/`；路由由后台菜单动态生成；菜单目录 `path`、菜单 `path`、`component` 和 `views` 文件路径一一对应；组件路径不带 `views/` 前缀、不带 `.vue`、不带前导斜杠。
 5. 按钮权限用 `v-hasPermi` / `checkPermi`，与后端 `@PreAuthorize`、菜单 `perms` 一致；默认不新建 Pinia store，页面状态用组件内 `ref`；共享文件（`request.ts`、`permission.ts`、`store/modules/permission.ts`、全局样式）只做最小追加。
-6. 样式使用 `scoped`，颜色/字号/间距使用 `docs/theme-and-i18n.md` 的 token；新文案使用 i18n key，默认 `zh-CN`、`en-US` 增量补齐；详见 `docs/frontend-development.md`。
+6. 样式使用 `scoped`，颜色/字号/间距使用项目统一的主题 token；新文案使用 i18n key，默认 `zh-CN`、`en-US` 增量补齐。
 
 ### 8.2 数据库字符集
 
 1. 库、表、字段字符集统一 `utf8mb4`，排序规则 `utf8mb4_general_ci`；连接串带 `characterEncoding=utf8`；严禁 latin1、gbk、旧 utf8（3 字节）。
 2. 建表必须：引擎 `innodb`、显式 `default charset = utf8mb4 collate = utf8mb4_general_ci`、每个字段带中文 comment。
-3. 本地初始化使用 `scripts/init-db.ps1`（`--default-character-set=utf8mb4` 导入 `backend/sql/*.sql`）；Docker 环境如引入，必须在 compose 层固定 `--character-set-server=utf8mb4`。
+3. 本地初始化使用 `--default-character-set=utf8mb4` 将 `backend/sql/*.sql` 导入 `ry-vue`；Docker 环境如引入，必须在 compose 层固定 `--character-set-server=utf8mb4`。
 
 ### 8.3 字典规范
 
@@ -123,14 +123,14 @@
 
 ### 10.2 数据库变更
 
-1. 当前项目未引入 Flyway；若依基线 SQL 在 `backend/sql/`，本地由 `scripts/init-db.ps1` 导入；业务表结构变更使用版本化 SQL 脚本放 `backend/sql/`（按评审确定的命名，如 `V20261230__recycle_batch.sql`），执行前备份、执行后验证。
+1. 当前项目未引入 Flyway；若依基线 SQL 在 `backend/sql/`，本地按文件名顺序以 `utf8mb4` 导入；业务表结构变更使用版本化 SQL 脚本放 `backend/sql/`（按评审确定的命名，如 `V20261230__recycle_batch.sql`），执行前备份、执行后验证。
 2. 已执行的 SQL 脚本禁止修改或删除，需要修正时新增版本脚本；脚本必须可重复执行或带版本判断，避免重复建表/重复插入；禁止在业务代码中自动执行 DDL。
 3. 如后续引入 Flyway，先新增 ADR 并评审，再迁移基线；不得擅自修改若依基础脚本或删除迁移文件。
 
 ### 10.3 测试
 
 1. 核心链路（权限、数据范围、逻辑删除、审计字段、幂等、状态流转）必须有对应单元/接口测试；后端测试放模块 `src/test/java`，JUnit 5 编写；依赖 Redis/MySQL 的测试用 `Assumptions` 做可用性探测，不可用时跳过并说明。
-2. 提交前本地跑通后端构建/测试、前端 `pnpm build:prod`、AI `pytest`、冒烟脚本 `tests/smoke/health-check.ps1`；CI 如接入按同样门禁执行。
+2. 提交前本地跑通后端构建/测试、前端 `pnpm build:prod`、AI `pytest` 和健康检查；CI 如接入按同样门禁执行。
 3. 权限测试必须用普通角色/无权限角色验证 401/403、菜单、按钮、数据范围；不能用管理员账号代替普通用户。
 
 ## 11. 事务与数据一致性规范
@@ -203,11 +203,11 @@
 
 ### 14.4 告警与健康检查
 
-生产/预发接入 webhook 告警（钉钉/企业微信/飞书等）：健康检查失败、错误率突增、慢查询量超阈值时推送；本地/测试使用 `tests/smoke/health-check.ps1` 和 `/business/health`、`/health` 检查。阈值按试运行数据设定，不拍脑袋。
+生产/预发接入 webhook 告警（钉钉/企业微信/飞书等）：健康检查失败、错误率突增、慢查询量超阈值时推送；本地/测试使用 `/business/health`、`/health` 检查。阈值按试运行数据设定，不拍脑袋。
 
 ### 14.5 多端登录策略
 
-1. 当前沿用若依默认会话策略（每个登录生成独立 UUID，允许多会话）；如需“单端在线/同端互踢/并发登录控制”，在 Redis 侧实现并评审（见 `docs/modules-and-branches.md` 与 JWT 相关规范）。
+1. 当前沿用若依默认会话策略（每个登录生成独立 UUID，允许多会话）；如需“单端在线/同端互踢/并发登录控制”，在 Redis 侧实现并评审（按本节规范执行）。
 2. 用户被禁用、删除、强制下线、重置密码等场景，如需立即失效，必须删除 Redis 在线会话；仅改用户状态不会自动踢掉旧会话。
 
 ## 15. 团队协作规范
@@ -221,7 +221,7 @@
 
 1. Review 依据 `docs/pr-checklist.md` 逐项核对（规范/安全/事务并发/数据性能/接口契约/测试文档六组）。
 2. Reviewer 对“涉及项”未通过的 PR 明确打回理由；作者修复后逐条回复处理结果；作者不能自审自批。
-3. 本清单随规范演进同步更新；评审记录保留在 GitHub PR 和 `docs/modules-and-branches.md`。
+3. 本清单随规范演进同步更新；评审记录保留在 GitHub PR 中。
 
 ### 15.3 数据库设计评审
 
@@ -244,7 +244,7 @@
 ### 15.5 测试数据管理
 
 1. 造数脚本统一放 `backend/sql/testdata/`（如启用）：幂等、虚构内容、统一测试主体；禁止导入/复制生产数据（含截图外发）。
-2. 测试账号、测试图片、识别样本使用脱敏/合成数据；AI 评测集单独管理，按 `agents.md` 登记。
+2. 测试账号、测试图片、识别样本使用脱敏/合成数据；AI 评测集单独管理，并在项目文档中登记。
 
 ### 15.6 性能基线（发布门禁）
 

@@ -18,15 +18,9 @@
 
 ## 2. 数据库初始化（首次）
 
-当前项目未引入 Flyway。若依基线 SQL 位于 `backend/sql/`，本地由 `scripts/init-db.ps1` 以 `utf8mb4` 导入；业务表结构变更使用版本化 SQL 脚本（放 `backend/sql/`，命名和评审按 `rules.md` 10.2）。
+当前项目未引入 Flyway。若依基线 SQL 位于 `backend/sql/`，本地按文件名顺序以 `utf8mb4` 导入；业务表结构变更使用版本化 SQL 脚本（放 `backend/sql/`，命名和评审按 `rules.md` 10.2）。
 
-```powershell
-# 本地初始化（PowerShell）
-$env:MYSQL_ROOT_PASSWORD = Read-Host "MySQL root 密码"
-powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-db.ps1"
-```
-
-等价手工命令（按实际文件名）：
+按实际文件名执行以下命令（数据库密码通过交互输入，不写入仓库）：
 
 ```bash
 mysql --default-character-set=utf8mb4 -uroot -p -e "CREATE DATABASE IF NOT EXISTS ry-vue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
@@ -77,7 +71,7 @@ java -jar ruoyi-admin\target\ruoyi-admin.jar
 
 ## 5. 本地运行
 
-完整步骤见 [README.md](README.md) 第 5 节；环境准备记录见 [docs/development-setup.md](docs/development-setup.md)。
+完整步骤见 [README.md](README.md) 第 5 节。
 
 ```powershell
 # 后端

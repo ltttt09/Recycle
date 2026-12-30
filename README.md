@@ -17,10 +17,7 @@
 | `frontend/` | RuoYi-Vue3 3.9.3 管理端（Vue 3 + Vite + Element Plus + TypeScript） |
 | `miniprogram/` | 微信小程序原生端（现场采集、拍照上传、结果查看） |
 | `ai/` | Python + FastAPI AI 服务（识别/计价辅助，后端代理调用） |
-| `docs/` | 规范、设计、评审、报告和 ADR |
-| `scripts/` | 本地初始化、构建辅助脚本 |
-| `tests/` | 接口、端到端、冒烟测试 |
-| `deploy/` | 部署模板与部署说明（当前仅 README，待补充） |
+| `docs/` | 经理规则模板文档（架构说明、PR 检查清单、ADR） |
 
 ## 3. 后端模块规划
 
@@ -49,7 +46,7 @@
 | 小程序端 | 微信小程序原生 | 微信开发者工具导入，基础库 3.7.12 |
 | AI 服务 | Python / FastAPI / Uvicorn | Python 3.13.4，FastAPI 0.169.1，Uvicorn 0.58.0 |
 
-版本不得擅自升级；确需升级时，先提交评审并同步更新本表、`docs/development-setup.md` 和部署说明。
+版本不得擅自升级；确需升级时，先提交评审并同步更新本表、`docs/architecture.md` 和 `deploy.md`。
 
 ## 5. 快速开始
 
@@ -83,12 +80,7 @@ cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
    ```powershell
    $env:MYSQL_ROOT_PASSWORD = Read-Host "MySQL root 密码"
    ```
-3. 执行初始化脚本：
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-db.ps1"
-   ```
-
-脚本使用 `--default-character-set=utf8mb4` 导入 `backend/sql/*.sql`，目标库为 `ry-vue`。
+3. 按文件名顺序将 `backend/sql/*.sql` 导入 `ry-vue` 库，导入时使用 `--default-character-set=utf8mb4`，避免中文乱码；数据库密码不要写入仓库。
 
 ### 5.4 启动后端
 
@@ -128,13 +120,9 @@ python -m venv .venv
 2. 本地联调时勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
 3. 修改 `miniprogram/utils/config.js` 的 `BASE_URL` 为后端地址；真机调试需使用局域网地址或已备案 HTTPS 域名。
 
-### 5.8 冒烟检查
+### 5.8 健康检查
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\smoke\health-check.ps1"
-```
-
-脚本检查后端、前端、AI 服务健康状态，全部通过输出 `all checks passed`。
+服务启动后分别访问 `GET http://localhost:8080/business/health`、`http://127.0.0.1:80/`、`GET http://localhost:8000/health` 核对后端、管理端和 AI 服务状态。
 
 > 当前未配置 Docker Compose / 一键部署脚本；如后续引入容器化，按 `deploy.md` 补充，不把模板命令当成现有能力。
 
@@ -153,14 +141,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\smoke\health-check.
 | `spring.data.redis.port` | 后端配置 | Redis 端口 | 否 | 6379 |
 | `BASE_URL` | `miniprogram/utils/config.js` | 小程序后端地址 | 是 | 本地 `http://localhost:8080`；真机需局域网/HTTPS |
 
-AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名、温度、超时等参数在模型选型后按 `agents.md` 和 `deploy.md` 登记，不得写死在代码中。
+AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名、温度、超时等参数在模型选型后按 `deploy.md` 登记，不得写死在代码中。
 
 ## 7. 验收目标
 
 - **功能范围**：回收批次登记、图片/视频采集、AI 识别、人工复核、行情计价、结果查询；管理端与小程序端主链路可演示。
 - **权限与安全**：管理员、普通业务角色、无权限角色三类账号的 401/403、菜单权限、按钮权限、数据范围、逻辑删除和审计字段验证通过。
-- **AI 效果**：先以 8 个示范细类的最小数据集完成可演示原型；识别准确率、召回率、响应时延等指标在模型评估后写入 `agents.md`，不以未评测数字作承诺。
-- **工程验收**：后端打包启动、前端 `pnpm build:prod`、AI `pytest`、冒烟脚本全部通过；GitHub 仓库评审、分支保护和提交记录可追溯。
+- **AI 效果**：先以 8 个示范细类的最小数据集完成可演示原型；识别准确率、召回率、响应时延等指标在模型评估后写入项目文档，不以未评测数字作承诺。
+- **工程验收**：后端打包启动、前端 `pnpm build:prod`、AI `pytest`、健康检查全部通过；GitHub 仓库评审、分支保护和提交记录可追溯。
 - **演示场景**：管理端创建批次 → 小程序拍照上传 → AI 返回识别结果 → 管理端人工复核 → 行情计价 → 查询结果。
 
 ## 8. 文档导航
@@ -169,26 +157,19 @@ AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名�
 | :-- | :-- |
 | `rules.md` | 开发规范（模块、实体与表、数据权限、命名、接口、错误码、安全、事务、测试、协作等，唯一强制规范） |
 | `deploy.md` | 部署文档（环境、本地/生产、配置密钥、发布回滚、常见问题） |
-| `agents.md` | AI 资产台账（Agent、提示词、模型参数、检索、评估与 bad case） |
 | `docs/architecture.md` | 架构总览：模块依赖、请求链路、机制速查 |
 | `docs/pr-checklist.md` | PR Review 检查清单 |
 | `docs/adr/` | 架构决策记录（主键、文件存储、缓存一致性） |
-| `docs/backend-development.md` | 后端开发规范（模块、实体、接口、权限、逻辑删除） |
-| `docs/frontend-development.md` | 管理端与小程序开发规范 |
-| `docs/theme-and-i18n.md` | 全端主题与多语言设计规范 |
-| `docs/modules-and-branches.md` | 项目模块、GitHub 分支方案与评审记录 |
-| `docs/development-setup.md` | 本机环境准备与验收记录 |
-| `docs/若依二次开发学习笔记.md` | 若依二次开发学习笔记 |
 
 ## 9. 当前状态
 
 - [x] 后端 RuoYi-Vue 3.9.3、管理端 RuoYi-Vue3 3.9.3、小程序原生骨架、AI FastAPI 骨架已初始化。
 - [x] `ruoyi-business` 模块、MyBatis-Plus 3.5.19、逻辑删除、健康检查已接入并验证。
 - [x] MySQL、Redis、后端 8080、前端 80、AI 8000 本地联调通过。
-- [x] 项目根目录已按经理要求统一为 `D:\实训项目\project17`，前后端、小程序、AI、文档、脚本、测试全部在根目录下。
+- [x] 项目根目录已按经理要求统一为 `D:\实训项目\project17`，前后端、小程序、AI 项目和规则文档都在根目录下。
 - [x] GitHub 仓库 `https://github.com/ltttt09/Recycle` 已创建，`main` 与 `docs/project-norms` 分支已推送。
 - [x] 已复制经理提供的 `documents` 规则模板，并按本项目实际完成规则文档适配（README、rules、deploy、architecture、pr-checklist、ADR）。
-- [ ] 模块与分支方案评审通过并合并到 `main`。
+- [ ] 规则文档评审通过并合并到 `main`。
 - [ ] 首个业务功能开发（按需求分析报告和接口设计推进）。
 
 ## 10. 协作与评审
@@ -197,4 +178,4 @@ AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名�
 - 功能分支从 `main` 拉出，命名 `feature/<模块>-<简述>`，生命周期不超过 3 天；修复用 `fix/<模块>-<简述>`，文档用 `docs/<主题>`。
 - 合并请求至少 1 名非作者成员评审通过；涉及模块边界、权限、数据库、部署或公共接口的改动，需项目负责人和对应模块负责人共同确认。
 - 提交信息使用 `type(scope): 描述`，type 取 `feat|fix|refactor|docs|test|chore`；禁止提交密钥、真实用户数据、`node_modules`、`target`、`.venv` 和本地日志。
-- 分支保护与评审要求见 `docs/modules-and-branches.md` 和 `docs/pr-checklist.md`。
+- 分支保护与评审要求见 `rules.md` 和 `docs/pr-checklist.md`。

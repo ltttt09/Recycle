@@ -1,7 +1,7 @@
 # PR Review 检查清单
 
 > 粘贴到 GitHub PR 模板中使用；Reviewer 逐项核对，「涉及项」未通过不得合并。  
-> 依据：`rules.md`、`docs/backend-development.md`、`docs/frontend-development.md`、`docs/theme-and-i18n.md`。
+> 依据：`rules.md`、`docs/architecture.md`、`docs/pr-checklist.md`。
 
 ## 一、规范符合性
 
@@ -10,7 +10,7 @@
 - [ ] 实体继承 `BaseEntity`，带 `@TableName(excludeProperty = { "searchValue", "params" })`；`delFlag` 有 `@TableLogic`
 - [ ] 业务表有 `del_flag CHAR(1)` 和 `create_by/create_time/update_by/update_time/remark` 五个审计字段
 - [ ] 未引入未评审的模块/框架/多租户/Flyway/x-file-storage/独立认证模块
-- [ ] 分支命名、来源、目标符合 `docs/modules-and-branches.md`；PR 描述含改动说明和自测证据
+- [ ] 分支命名、来源、目标符合 `rules.md` Git 规范；PR 描述含改动说明和自测证据
 - [ ] 代码风格遵循 `.editorconfig`（Java 4 空格、前端/小程序 2 空格、UTF-8、LF）
 
 ## 二、安全
@@ -58,5 +58,5 @@
 - [ ] AI 服务 `pytest` 通过（如涉及）；冒烟脚本通过（如涉及）
 - [ ] 权限测试使用普通角色/无权限角色验证 401/403、菜单、按钮、数据范围；未用管理员代替
 - [ ] 删除后验证列表/详情/关联/统计/导出不可见，唯一键可重建，审计字段完整
-- [ ] 受影响的 README/rules/deploy/agents/接口文档/菜单 SQL 已同步更新
+- [ ] 受影响的 README/rules/deploy/architecture/接口文档/菜单 SQL 已同步更新
 - [ ] PR 描述含需求号（如有）、改动点、自测证据、数据库变更说明（SQL 脚本文件名）
