@@ -19,7 +19,7 @@
 - 所有合并通过 Pull Request，至少 1 名非作者 Review，并按 `docs/pr-checklist.md` 逐项检查。
 - 禁止提交密码、密钥、真实用户数据、`node_modules`、`target`、`.venv`、`dist`、日志和本地 `.env`。
 
-> 说明：GitHub 当前默认分支仍是旧的 `main`，`master` 和 `develop` 分支已推送。后续在 GitHub 仓库 Settings → Branches 将默认分支切到 `master`，日常开发从 `develop` 拉功能分支。
+> 说明：GitHub 默认分支已切到 `master`，日常开发从 `develop` 拉功能分支。分支保护只限制直接 push `master`/`develop`，组员可以正常 push `feature/*` 分支后发起 PR；PR 阶段用 CI（后端构建、前端构建、AI pytest）、AI 检查和 B/C 交叉 Review 检查，项目经理按 `VERIFY.md` 和 `docs/pr-checklist.md` 核对结果和证据，不必逐行读代码。
 
 ## 2. 目录结构
 
