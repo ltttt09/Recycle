@@ -26,7 +26,7 @@
 
 ## 3. 仓库与目录结构
 
-项目采用 Gitee monorepo（单仓库多模块）管理。仓库名建议为 `recycle-ai`，默认分支 `main`；Gitee 远程仓库待模块与分支方案评审通过后创建并推送。模块与分支评审稿见 [docs/modules-and-branches.md](docs/modules-and-branches.md)。
+项目采用 GitHub monorepo（单仓库多模块）管理。仓库名为 `Recycle`（https://github.com/ltttt09/Recycle），默认分支 `main`；本地 `main` 基线和 `docs/project-norms` 规范分支推送到该仓库，规范分支待评审。模块与分支评审稿见 [docs/modules-and-branches.md](docs/modules-and-branches.md)。
 
 ```text
 .
@@ -161,7 +161,7 @@ AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名�
 - **功能范围**：回收批次登记、图片/视频采集、AI 识别、人工复核、行情计价、结果查询；管理端与小程序端主链路可演示。
 - **权限与安全**：管理员、普通业务角色、无权限角色三类账号的 401/403、菜单权限、按钮权限、数据范围、逻辑删除和审计字段验证通过。
 - **AI 效果**：先以 8 个示范细类的最小数据集完成可演示原型；识别准确率、召回率、响应时延等指标在模型评估后写入 `agents.md`，不以未评测数字作承诺。
-- **工程验收**：后端打包启动、前端 `pnpm build:prod`、AI `pytest`、冒烟脚本全部通过；Gitee 仓库评审、分支保护和提交记录可追溯。
+- **工程验收**：后端打包启动、前端 `pnpm build:prod`、AI `pytest`、冒烟脚本全部通过；GitHub 仓库评审、分支保护和提交记录可追溯。
 - **演示场景**：管理端创建批次 → 小程序拍照上传 → AI 返回识别结果 → 管理端人工复核 → 行情计价 → 查询结果。
 
 ## 7. 规范与文档索引
@@ -171,7 +171,7 @@ AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名�
 | [rules.md](rules.md) | 编码、Git 与评审、接口、配置、安全、提交门禁 |
 | [agents.md](agents.md) | Agent、提示词、模型参数、检索、评估与 bad case 台账 |
 | [deploy.md](deploy.md) | 环境划分、构建发布、配置密钥、回滚、上线检查 |
-| [docs/modules-and-branches.md](docs/modules-and-branches.md) | 项目模块、Gitee 分支方案与评审记录 |
+| [docs/modules-and-branches.md](docs/modules-and-branches.md) | 项目模块、GitHub 分支方案与评审记录 |
 | [docs/backend-development.md](docs/backend-development.md) | 后端模块、实体、接口、权限、数据范围、逻辑删除规范 |
 | [docs/frontend-development.md](docs/frontend-development.md) | 管理端与小程序目录、路由、权限、请求、组件规范 |
 | [docs/theme-and-i18n.md](docs/theme-and-i18n.md) | 全端主题、颜色、字体、暗黑模式、多语言设计规范 |
@@ -184,12 +184,12 @@ AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名�
 - [x] `ruoyi-business` 模块、MyBatis-Plus 3.5.19、逻辑删除、健康检查已接入并验证。
 - [x] MySQL、Redis、后端 8080、前端 80、AI 8000 本地联调通过。
 - [x] 工作区已初始化为本地 Git monorepo，`main` 为基线分支，当前规范稿在 `docs/project-norms` 分支待评审。
-- [ ] 模块与分支方案评审通过，Gitee 远程仓库创建并推送。
+- [ ] 模块与分支方案评审通过并合并到 `main`。
 - [ ] 首个业务功能开发（按需求分析报告和接口设计推进）。
 
 ## 9. 协作与评审
 
-- 主分支 `main` 保持随时可发布，禁止直接推送；所有改动通过 Gitee Pull Request 合入。
+- 主分支 `main` 保持随时可发布，禁止直接推送；所有改动通过 GitHub Pull Request 合入。
 - 功能分支从 `main` 拉出，命名 `feature/<模块>-<简述>`，生命周期不超过 3 天；修复用 `fix/<模块>-<简述>`，文档用 `docs/<主题>`。
 - 合并请求至少 1 名非作者成员评审通过；涉及模块边界、权限、数据库、部署或公共接口的改动，需项目负责人和对应模块负责人共同确认。
 - 提交信息使用 `feat|fix|refactor|docs|test|chore: 说明`；禁止提交密钥、真实用户数据、`node_modules`、`target`、`.venv` 和本地日志。

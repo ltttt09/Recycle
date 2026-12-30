@@ -84,7 +84,7 @@ server {
     listen 80;
     server_name example.com;
 
-    root /opt/recycle-ai/frontend/dist;
+    root /opt/recycle/frontend/dist;
     index index.html;
 
     location / {
@@ -165,14 +165,14 @@ server {
 | 文档同步 | README、deploy.md、agents.md、接口文档已更新 | A/B/C |
 | 仓库状态 | PR 已评审、`main` 保护开启、无未提交密钥 | A |
 
-## 10. Gitee 仓库设置清单
+## 10. GitHub 仓库设置清单
 
-模块与分支方案评审通过后，由项目负责人创建 Gitee 仓库并完成以下设置：
+GitHub 仓库已创建：`https://github.com/ltttt09/Recycle.git`（默认分支 `main`）。首次推送后由项目负责人完成以下设置：
 
-1. 创建仓库 `recycle-ai`（公开/私有按实训要求），默认分支 `main`。
+1. 确认仓库 `Recycle` 默认分支为 `main`，按实训要求确认公开/私有。
 2. 将本地 `main` 推送为远端 `main`；推送前确认 `git status` 干净、无密钥和忽略目录。
 3. 开启 `main` 分支保护：禁止直接推送、禁止强推、禁止删除，合并请求至少 1 人评审通过。
 4. 添加组员 A/B/C 为开发者；按 `docs/modules-and-branches.md` 配置模块负责人。
 5. 开启 Pull Request 评审；涉及模块/分支变更的 PR 需 A 与对应模块负责人确认。
-6. 可选：接入 Gitee Go 或本地脚本执行后端构建、前端构建、AI 测试和冒烟检查。
+6. 可选：接入 GitHub Actions 或本地脚本执行后端构建、前端构建、AI 测试和冒烟检查。
 7. 首次推送后记录远端地址、保护规则和评审记录到 `docs/modules-and-branches.md`。
