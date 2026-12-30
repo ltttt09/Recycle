@@ -1,7 +1,7 @@
 # 再生资源回收智能识别与行情计价
 
 > 17组实训项目 · 基于 RuoYi-Vue / RuoYi-Vue3 的再生资源回收业务平台  
-> 项目根目录：`D:\project17` · GitHub：https://github.com/ltttt09/Recycle
+> 项目根目录：`D:\实训项目\project17` · GitHub：https://github.com/ltttt09/Recycle
 
 ## 1. 项目定位与业务目标
 
@@ -53,7 +53,7 @@
 
 ## 5. 快速开始
 
-以下命令在 Windows PowerShell 7+ 中执行，默认工作目录为项目根目录 `D:\project17`。
+以下命令在 Windows PowerShell 7+ 中执行，默认工作目录为项目根目录 `D:\实训项目\project17`。
 
 ### 5.1 环境准备
 
@@ -93,7 +93,7 @@ cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
 ### 5.4 启动后端
 
 ```powershell
-cd "D:\project17\backend"
+cd "D:\实训项目\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
@@ -104,7 +104,7 @@ java -jar ruoyi-admin\target\ruoyi-admin.jar
 ### 5.5 启动管理端
 
 ```powershell
-cd "D:\project17\frontend"
+cd "D:\实训项目\project17\frontend"
 pnpm install
 pnpm dev
 ```
@@ -114,7 +114,7 @@ pnpm dev
 ### 5.6 启动 AI 服务
 
 ```powershell
-cd "D:\project17\ai"
+cd "D:\实训项目\project17\ai"
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -124,7 +124,7 @@ python -m venv .venv
 
 ### 5.7 启动小程序端
 
-1. 使用微信开发者工具导入 `D:\project17\miniprogram`。
+1. 使用微信开发者工具导入 `D:\实训项目\project17\miniprogram`。
 2. 本地联调时勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
 3. 修改 `miniprogram/utils/config.js` 的 `BASE_URL` 为后端地址；真机调试需使用局域网地址或已备案 HTTPS 域名。
 
@@ -185,7 +185,7 @@ AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名�
 - [x] 后端 RuoYi-Vue 3.9.3、管理端 RuoYi-Vue3 3.9.3、小程序原生骨架、AI FastAPI 骨架已初始化。
 - [x] `ruoyi-business` 模块、MyBatis-Plus 3.5.19、逻辑删除、健康检查已接入并验证。
 - [x] MySQL、Redis、后端 8080、前端 80、AI 8000 本地联调通过。
-- [x] 项目根目录已按经理要求统一为 `D:\project17`，前后端、小程序、AI、文档、脚本、测试全部在根目录下。
+- [x] 项目根目录已按经理要求统一为 `D:\实训项目\project17`，前后端、小程序、AI、文档、脚本、测试全部在根目录下。
 - [x] GitHub 仓库 `https://github.com/ltttt09/Recycle` 已创建，`main` 与 `docs/project-norms` 分支已推送。
 - [x] 已复制经理提供的 `documents` 规则模板，并按本项目实际完成规则文档适配（README、rules、deploy、architecture、pr-checklist、ADR）。
 - [ ] 模块与分支方案评审通过并合并到 `main`。

@@ -43,7 +43,7 @@ mysql --default-character-set=utf8mb4 -uroot -p ry-vue < backend/sql/quartz.sql
 ### 3.1 本地/测试启动
 
 ```powershell
-cd "D:\project17\backend"
+cd "D:\实训项目\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
@@ -81,18 +81,18 @@ java -jar ruoyi-admin\target\ruoyi-admin.jar
 
 ```powershell
 # 后端
-cd "D:\project17\backend"
+cd "D:\实训项目\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
 
 # 前端
-cd "D:\project17\frontend"
+cd "D:\实训项目\project17\frontend"
 pnpm install
 pnpm dev
 
 # AI 服务
-cd "D:\project17\ai"
+cd "D:\实训项目\project17\ai"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -109,7 +109,7 @@ cd "D:\project17\ai"
 ### 7.1 构建
 
 ```powershell
-cd "D:\project17\frontend"
+cd "D:\实训项目\project17\frontend"
 pnpm install --frozen-lockfile
 pnpm build:prod
 ```
