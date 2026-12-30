@@ -1,0 +1,46 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Secrets and local overrides
+.env
+.env.*
+!.env.example
+*.local
+
+# Backend
+backend/**/target/
+backend/logs/
+backend/**/*.log
+backend/**/*.versionsBackup
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.log
+frontend/auto-imports.d.ts.bak
+
+# AI service
+ai/.venv/
+ai/__pycache__/
+ai/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+
+# Mini program
+miniprogram/node_modules/
+miniprogram/miniprogram_npm/
+
+# Test outputs
+tests/**/reports/
+tests/**/coverage/
+tests/**/__pycache__/
+
+# Local scratch
+*.tmp
+*.bak

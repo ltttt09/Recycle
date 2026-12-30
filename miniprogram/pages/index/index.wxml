@@ -1,0 +1,6 @@
+<view class="page">
+  <view class="card">
+    <text class="title">{{appName}}</text>
+    <text class="subtitle">小程序端已初始化，业务页面将在正式开发阶段接入。</text>
+  </view>
+</view>
