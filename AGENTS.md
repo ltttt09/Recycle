@@ -3,7 +3,7 @@
 > 本文件是 17 组“再生资源回收智能识别与行情计价”项目的统一协作说明，供项目经理、开发成员和各自使用的 AI 工具共同阅读。
 >
 > 规范优先级：`rules.md`（唯一强制开发规范）> `docs/architecture.md` / `docs/pr-checklist.md` / `deploy.md` > 本指南。  
-> 本指南只做汇总和操作说明，不替代经理提供的 `documents` 模板文档。
+> 本指南只做汇总和操作说明，不替代经理提供的 `documents` 模板文档。配置完成后按同目录 `VERIFY.md` 逐项检验。
 
 ## 1. 项目根目录与仓库
 
@@ -229,16 +229,17 @@ cd "D:\实训项目\project17\ai"
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## 7. 给组员 AI 的启动提示词
+## 7. 给组员 AI 的一步启动提示词
 
-组员把本文件发给自己的 AI 后，可以先发下面这段提示词：
+直接把下面这一整段发给组员的 AI 即可，包含拉取代码、切换分支、阅读规范、检查环境和汇报结果：
 
 ```text
-请先阅读 D:\实训项目\project17\AGENTS.md，以及同目录下的 README.md、rules.md、deploy.md、docs/architecture.md、docs/pr-checklist.md、docs/adr/ 下所有文件。
-严格遵守 rules.md 的经理模板规范，不要自行简化或改写规范条文。
-开始修改前先说明：要改哪些文件、为什么改、是否影响数据库/接口/前端/认证；不确定的地方先问我。
-新增后端业务必须使用 BaseDO、雪花 ID、deleted 逻辑删除、R<T>、BizException、Flyway 迁移和 re_ 表前缀；用户端接口使用 /app/v1/**，管理端沿用若依规则。
-完成后运行后端构建和前端构建，并说明验证结果。
+请直接执行以下启动操作：
+1. 如果还没有项目，先克隆 https://github.com/ltttt09/Recycle.git，并进入项目根目录；如果已有项目，切换到 develop 分支并拉取最新代码。
+2. 阅读根目录 AGENTS.md、VERIFY.md、README.md、rules.md、deploy.md，以及 docs/architecture.md、docs/pr-checklist.md、docs/adr/ 下所有文件。
+3. 按 VERIFY.md 检查本地环境：JDK、Maven、Node/pnpm、Python、MySQL、Redis；启动 Redis、后端、前端和 AI 服务，逐项执行 VERIFY.md 的检验命令。
+4. 不要先修改业务代码，先汇报：当前分支、环境检查结果、VERIFY.md 哪些通过、哪些未通过、阻塞原因。
+5. 后续修改必须严格遵守 rules.md：新业务使用 BaseDO、雪花 ID、deleted 逻辑删除、R<T>、BizException、Flyway 迁移和 re_ 表前缀；用户端接口使用 /app/v1/**，管理端沿用若依规则；开始修改前先说明改动范围和影响，完成后重新运行构建和 VERIFY.md 检查。
 ```
 
 ## 8. 修改代码前后的检查清单
@@ -253,15 +254,19 @@ cd "D:\实训项目\project17\ai"
 - [ ] 前端请求统一走 `request.ts`，按钮权限与后端一致
 - [ ] 没有提交密钥、密码、真实用户数据、依赖目录和构建产物
 - [ ] 已运行后端构建、前端构建和相关测试
+- [ ] 已按 `VERIFY.md` 检查文档合规、代码结构和运行环境
 
 ## 9. 当前验证记录
 
 - 后端：`mvn -pl ruoyi-admin -am package -DskipTests` 构建成功（9 个模块）
-- 前端：`pnpm build:prod` 构建成功；本地 `pnpm dev` 启动后 `http://127.0.0.1:80/` 返回 HTTP 200
-- AI：`.venv\Scripts\python.exe -m pytest -q` 通过（1 passed）
+- 后端启动：日志出现 `Started RuoYiApplication`，`GET http://localhost:8080/app/v1/health` 返回 `{"code":200,"data":"ruoyi-business ok","msg":"操作成功"}`
+- 统一认证：`POST /auth/v1/login` 已生效，空请求返回验证码已失效，不是 404
+- 前端：`pnpm build:prod` 构建成功；本地 `pnpm dev` 启动后 `http://127.0.0.1:80/` 返回 HTTP 200；`/dev-api/app/v1/health` 代理返回正常
+- AI：`.venv\Scripts\python.exe -m pytest -q` 通过（1 passed）；`GET http://127.0.0.1:8000/health` 返回 `{"status":"ok","service":"recycle-ai"}`
 - Redis：本地启动后 `redis-cli ping` 返回 `PONG`
-- AI 服务：本地启动后 `GET http://127.0.0.1:8000/health` 返回 `{"status":"ok","service":"recycle-ai"}`
-- MySQL：当前本机 `MySQL80` 服务处于停止状态，普通权限无法启动，需管理员执行 `Start-Service MySQL80`；启动后再验证后端完整启动、Flyway 迁移和 x-file-storage 运行期行为
+- MySQL：`MySQL80` 服务运行中，版本 8.0.42，数据库 `ry-vue` 存在
+- Flyway：`flyway_schema_history` 已创建，存在 `BASELINE` 记录且 `success=1`
+- x-file-storage：启动日志显示加载 `local-plus-1` 本地存储平台；日志提示未实现 `FileRecorder`，文件上传之外的部分功能暂不可用
 
 ## 10. 与经理模板的合规核对
 
