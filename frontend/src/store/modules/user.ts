@@ -38,8 +38,9 @@ const useUserStore = defineStore(
         const uuid = userInfo.uuid
         return new Promise<void>((resolve, reject) => {
           login(username, password, code, uuid).then(res => {
-            setToken(res.token)
-            this.token = res.token
+            const token = res.data.token
+            setToken(token)
+            this.token = token
             useLockStore().unlockScreen()
             resolve()
           }).catch(error => {

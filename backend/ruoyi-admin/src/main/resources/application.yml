@@ -53,6 +53,12 @@ spring:
     basename: i18n/messages
   profiles:
     active: druid
+  # 数据库结构版本管理
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
   # 文件上传
   servlet:
     multipart:
@@ -145,3 +151,16 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 对象存储配置
+dromara:
+  x-file-storage:
+    default-platform: local-plus-1
+    local-plus:
+      - platform: local-plus-1
+        enable-storage: true
+        enable-access: true
+        domain: http://127.0.0.1:8080/file/
+        base-path: upload/
+        path-patterns: /file/**
+        storage-path: D:/ruoyi/uploadPath/

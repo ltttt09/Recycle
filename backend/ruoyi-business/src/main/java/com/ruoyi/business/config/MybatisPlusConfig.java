@@ -18,6 +18,7 @@ import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
 import com.ruoyi.framework.config.MyBatisConfig;
@@ -61,11 +62,13 @@ public class MybatisPlusConfig implements BeanDefinitionRegistryPostProcessor, E
     private GlobalConfig buildGlobalConfig()
     {
         GlobalConfig.DbConfig dbConfig = new GlobalConfig.DbConfig();
-        dbConfig.setLogicDeleteField("delFlag");
+        dbConfig.setIdType(IdType.ASSIGN_ID);
+        dbConfig.setLogicDeleteField("deleted");
         dbConfig.setLogicDeleteValue("1");
         dbConfig.setLogicNotDeleteValue("0");
         GlobalConfig globalConfig = new GlobalConfig();
         globalConfig.setDbConfig(dbConfig);
+        globalConfig.setMetaObjectHandler(new DataFillInterceptor());
         return globalConfig;
     }
 

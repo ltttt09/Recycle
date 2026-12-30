@@ -10,7 +10,7 @@ export function login(username: string, password: string, code: string, uuid: st
     uuid
   }
   return request({
-    url: '/login',
+    url: '/auth/v1/login',
     headers: {
       isToken: false,
       repeatSubmit: false

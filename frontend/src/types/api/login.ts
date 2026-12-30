@@ -3,8 +3,11 @@ import type { SysUser } from './system/user'
 
 // 登录响应
 export interface LoginInfoResult extends AjaxResult {
-  /** 令牌 */
-  token: string
+  /** 令牌数据 */
+  data: {
+    /** 令牌 */
+    token: string
+  }
 }
 
 /** 用户信息响应 */
