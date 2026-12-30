@@ -58,7 +58,7 @@ backend/ruoyi-business/
 ### 3.2 实体
 
 ```java
-@TableName(value = "business_batch", excludeProperty = { "searchValue", "params" })
+@TableName(value = "recycle_batch", excludeProperty = { "searchValue", "params" })
 public class BusinessBatch extends BaseEntity
 {
     private Long batchId;

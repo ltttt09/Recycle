@@ -1,0 +1,28 @@
+root = true
+
+# 全仓库统一基础风格（各 IDE 自动识别，提交前请确保 IDE 已安装 EditorConfig 插件）
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Java：4 空格缩进（沿用若依风格，大括号换行）
+[*.java]
+indent_style = space
+indent_size = 4
+
+# 前端/小程序：2 空格缩进
+[*.{js,jsx,ts,tsx,vue,json,css,scss,wxml,wxss}]
+indent_style = space
+indent_size = 2
+
+# 配置与文档：2 空格缩进
+[*.{yml,yaml,html}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false

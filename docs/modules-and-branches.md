@@ -10,7 +10,7 @@
 - 采用 GitHub **monorepo（单仓库多模块）**：后端、管理端、小程序、AI 服务、文档、脚本、测试放在同一个仓库，便于统一版本、统一评审和一体化交付。
 - 仓库名：`Recycle`，地址：`https://github.com/ltttt09/Recycle.git`，默认分支：`main`。
 - 默认分支：`main`，保持随时可发布。
-- 当前本地状态：已在 `D:\实训项目` 初始化 Git 仓库，`main` 为基线分支（初始提交 `93ea598`，环境模板补充 `f237af4`），规范稿在 `docs/project-norms` 分支；GitHub 远程仓库已创建，`main` 与 `docs/project-norms` 分支已推送，规范稿待评审。
+- 当前本地状态：已在 `D:\project17` 初始化 Git 仓库，`main` 为基线分支（初始提交 `93ea598`，环境模板补充 `f237af4`），规范稿在 `docs/project-norms` 分支；GitHub 远程仓库已创建，`main` 与 `docs/project-norms` 分支已推送，规范稿待评审。
 - 上游基线：`backend/` 来自 RuoYi-Vue 3.9.3（commit `e7e155063cfd8d6993625835b5bd3910260cc981`），`frontend/` 来自 RuoYi-Vue3 3.9.3 typescript 分支（commit `91d65691c9f0d9648f1a43088035cd411d19e7c4`）。原独立克隆的 git 元数据已备份到工作区外，上游版本以 `docs/development-setup.md` 记录为准。
 
 ## 2. 模块划分

@@ -1,83 +1,122 @@
-# 部署与环境规范（deploy.md）
+# 部署文档（再生资源回收智能识别与行情计价）
 
-> 适用对象：17组全体成员；维护人：运维/部署负责人（C），技术负责人（B）配合。  
-> 当前项目处于本地环境搭建阶段，测试/预发/生产环境在具备服务器和域名后按本文件落地。
+> 基于经理提供的通用模板并结合本项目实际裁剪。当前项目处于本地环境搭建阶段，测试/预发/生产环境在具备服务器和域名后按本文件落地。  
+> 维护人：C（前端/小程序/测试/部署）；B（后端/AI）配合。
 
-## 1. 环境划分
+## 1. 环境要求
 
-| 环境 | 用途 | 数据与模型 | 访问范围 | 当前状态 |
-|---|---|---|---|---|
-| 开发环境 | 本地开发与联调 | 脱敏样例数据，测试用模型服务 | 开发人员 | 已搭建（本机） |
-| 测试环境 | 功能测试与集成测试 | 固定测试数据集，锁定模型版本 | 测试与开发 | 待搭建 |
-| 预发环境 | 发布前验证与演示 | 接近生产的数据规模，与生产同配置 | 项目组与业务方 | 待搭建 |
-| 生产/演示环境 | 正式对外服务/答辩演示 | 真实数据或验收演示数据，正式模型版本 | 运维与负责人 | 待搭建 |
+| 依赖 | 本项目版本 / 要求 |
+| :-- | :-- |
+| JDK | 17+（本机 `D:\jdk` 为 24.0.2，pom 编译级别 17） |
+| Maven | 3.6.3（本机 `D:\apache-maven-3.6.3\apache-maven-3.6.3`） |
+| MySQL | 8.0.42（服务名 `MySQL80`） |
+| Redis | 3.2.100（本机手动启动） |
+| Node.js / pnpm | Node 22+，pnpm 10.17.1 |
+| Python / FastAPI / Uvicorn | Python 3.13.4，FastAPI 0.169.1，Uvicorn 0.58.0 |
+| Nginx | 1.18+（生产/预发前端托管与反向代理） |
+| Docker + Compose | 当前未配置；如后续引入按第 4 节补充 |
 
-禁止在测试环境直接连生产数据调试；禁止把真实用户数据、密钥写入仓库。
+## 2. 数据库初始化（首次）
 
-## 2. 本地环境与服务端口
-
-| 服务 | 端口 | 启动方式 | 健康检查 |
-|---|---|---|---|
-| 管理端前端 | 80 | `pnpm dev`（开发）；生产由 Nginx 托管 `dist` | `GET http://127.0.0.1:80/` 返回 200 |
-| 后端 | 8080 | `java -jar ruoyi-admin/target/ruoyi-admin.jar` | `GET http://localhost:8080/business/health` |
-| AI 服务 | 8000 | `uvicorn app.main:app --host 127.0.0.1 --port 8000` | `GET http://localhost:8000/health` |
-| MySQL | 3306 | Windows 服务 `MySQL80` | `mysqladmin ping` 或初始化脚本 |
-| Redis | 6379 | `redis-server.exe redis.windows.conf` | `redis-cli ping` 返回 `PONG` |
-
-本地启动完整步骤见 [README.md](README.md) 第 4 节；环境准备记录见 [docs/development-setup.md](docs/development-setup.md)。
-
-## 3. 构建与运行
-
-### 3.1 后端
+当前项目未引入 Flyway。若依基线 SQL 位于 `backend/sql/`，本地由 `scripts/init-db.ps1` 以 `utf8mb4` 导入；业务表结构变更使用版本化 SQL 脚本（放 `backend/sql/`，命名和评审按 `rules.md` 10.2）。
 
 ```powershell
-cd backend
+# 本地初始化（PowerShell）
+$env:MYSQL_ROOT_PASSWORD = Read-Host "MySQL root 密码"
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-db.ps1"
+```
+
+等价手工命令（按实际文件名）：
+
+```bash
+mysql --default-character-set=utf8mb4 -uroot -p -e "CREATE DATABASE IF NOT EXISTS ry-vue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql --default-character-set=utf8mb4 -uroot -p ry-vue < backend/sql/ry_20261117.sql
+mysql --default-character-set=utf8mb4 -uroot -p ry-vue < backend/sql/quartz.sql
+```
+
+- 数据库字符集统一 `utf8mb4`、排序规则 `utf8mb4_general_ci`；脚本使用 `--default-character-set=utf8mb4`，禁止用默认字符集导入导致中文乱码。
+- 执行前备份：`mysqldump --default-character-set=utf8mb4 --single-transaction -u root -p ry-vue > backup_YYYYMMDD_HHMM.sql`；备份文件不提交仓库。
+- 业务表 SQL 脚本必须可重复执行或带版本判断；已执行脚本不得修改，修正需新增版本脚本；禁止在业务代码中自动执行 DDL。
+
+## 3. 后端部署（`backend/`）
+
+### 3.1 本地/测试启动
+
+```powershell
+cd "D:\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
 ```
 
-- 构建产物：`backend/ruoyi-admin/target/ruoyi-admin.jar`。
-- 生产运行建议使用 JDK 17+，通过环境变量或外部配置注入数据库密码和 `token.secret`，不把密钥写入 jar 或启动脚本。
-- 启动前确认 MySQL、Redis 可用；首次部署执行数据库初始化/迁移脚本。
-- 不在生产环境使用 `-DskipTests` 作为唯一验证，发布前必须完成测试和冒烟检查。
+验证：`GET http://localhost:8080/business/health` 返回 `{"msg":"ruoyi-business ok","code":200}`。
 
-### 3.2 管理端前端
+### 3.2 配置与环境变量
+
+| 配置 | 说明 |
+| :-- | :-- |
+| `MYSQL_ROOT_PASSWORD` | `application-druid.yml` 通过 `${MYSQL_ROOT_PASSWORD:password}` 读取；必须通过环境变量注入，不写入仓库 |
+| `token.secret` | JWT 签名密钥；仓库中为上游默认值，部署前必须替换为独立强密钥并定期轮换，不写入文档/镜像/日志 |
+| `server.port` | 默认 8080 |
+| `spring.data.redis.port` | 默认 6379；如启用 Redis 密码通过环境配置注入 |
+| `spring.profiles.active` | 默认 `druid`；如后续新增生产 profile，按环境分离配置 |
+
+- 当前只有 `application.yml` / `application-druid.yml` 基线，没有独立的 dev/prod profile 文件；生产部署前由部署负责人补充 profile 或外部配置，禁止把生产密码写入仓库。
+- 生产运行建议使用 JDK 17+，通过部署平台密文变量注入数据库密码和 `token.secret`；不在启动脚本中写死密钥。
+- 启动前确认 MySQL、Redis 可用；首次部署执行数据库初始化/迁移脚本。
+
+## 4. Docker 一键部署（当前未配置）
+
+当前仓库没有 `docker-compose.yml`、`bin/docker-up.sh` 或容器镜像脚本，模板中的 Docker 命令不能直接使用。后续如引入容器化，需补充：
+
+- `docker-compose.yml`（MySQL 8 + Redis + 后端 + 前端 + AI 服务）
+- MySQL 8 容器固定 `--character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci`，首次启动按序导入基线 SQL
+- 后端健康检查（`/business/health` 或 Actuator）通过后再启动前端
+- 环境变量模板只放占位符，不提交真实密钥
+- 容器化方案需评审并更新本文件
+
+## 5. 本地运行
+
+完整步骤见 [README.md](README.md) 第 5 节；环境准备记录见 [docs/development-setup.md](docs/development-setup.md)。
 
 ```powershell
-cd frontend
+# 后端
+cd "D:\project17\backend"
+$env:JAVA_HOME = "D:\jdk"
+& "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
+java -jar ruoyi-admin\target\ruoyi-admin.jar
+
+# 前端
+cd "D:\project17\frontend"
+pnpm install
+pnpm dev
+
+# AI 服务
+cd "D:\project17\ai"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+## 6. 传统部署（手工步骤）
+
+1. 后端打包：`mvn -pl ruoyi-admin -am package -DskipTests`，将 `ruoyi-admin/target/ruoyi-admin.jar` 上传服务器；用 systemd/Windows 服务/NSSM 守护，启动参数和密钥通过环境变量/外部配置注入。
+2. 前端构建：`pnpm build:prod`，将 `frontend/dist/` 上传服务器，由 Nginx 托管。
+3. Nginx 将 `/prod-api/` 反向代理到后端 8080，前端路由回退到 `index.html`；示例见 7.2。
+4. AI 服务用进程守护运行在 8000，仅允许后端访问；前端不直连 AI 服务。
+5. 小程序端不部署到服务器，使用微信开发者工具上传体验版/审核发布。
+
+## 7. 管理端前端部署（`frontend/`）
+
+### 7.1 构建
+
+```powershell
+cd "D:\project17\frontend"
 pnpm install --frozen-lockfile
 pnpm build:prod
 ```
 
-- 构建产物：`frontend/dist/`。
-- 开发环境 `pnpm dev`，Vite 代理 `/dev-api` 到 `http://localhost:8080`。
-- 生产环境由 Nginx 托管 `dist`，将 `/prod-api/` 反向代理到后端 8080，并配置前端路由回退到 `index.html`；示例配置见 3.5。
-- 前端环境变量只放公开配置，禁止放入任何密钥。
+构建产物在 `frontend/dist/`；环境变量在 `.env.production` 中配置（`VITE_APP_TITLE`、`VITE_APP_ENV`、`VITE_APP_BASE_API=/prod-api`、`VITE_BUILD_COMPRESS`）。前端 `VITE_*` 只放公开配置，禁止放任何密钥。
 
-### 3.3 AI 服务
-
-```powershell
-cd ai
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-- 当前 AI 服务仅提供 `/health`，模型服务地址、密钥、模型名、超时、重试、并发限制在模型选型后按 `agents.md` 配置。
-- 生产环境建议使用进程守护（Windows 服务/NSSM 或容器）并限制外部访问，只允许后端调用；前端不直连 AI 服务。
-
-### 3.4 小程序端
-
-- 使用微信开发者工具导入 `miniprogram/`。
-- 开发联调勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
-- 真机/发布需在微信公众平台配置合法 HTTPS 域名，并替换 `miniprogram/utils/config.js` 的 `BASE_URL`。
-- 发布前完成体验版验证，保留版本号和审核记录。
-
-### 3.5 Nginx 参考配置
-
-以下为生产/预发参考，证书路径和域名按实际环境替换：
+### 7.2 Nginx 参考配置
 
 ```nginx
 server {
@@ -102,77 +141,38 @@ server {
 }
 ```
 
-## 4. 数据库初始化与迁移
+- 证书、域名、上传目录按实际环境替换；生产开启 HTTPS。
+- 前端上传文件当前由若依本地存储（`ruoyi.profile` 目录，`/profile/**` 访问），生产需确认目录权限和备份；对象存储待后续评审（见 `docs/adr/0002-x-file-storage.md`）。
 
-- 本地初始化：`scripts/init-db.ps1` 读取 `MYSQL_ROOT_PASSWORD`，以 `--default-character-set=utf8mb4` 导入 `backend/sql/*.sql` 到 `ry-vue`。
-- 生产/测试库按版本执行 SQL 迁移脚本，脚本必须可重复执行或带版本号只执行一次；菜单、字典、参数、定时任务脚本按 `rules.md` 的幂等要求编写。
-- 执行前备份：`mysqldump --default-character-set=utf8mb4 --single-transaction -u root -p ry-vue > backup_YYYYMMDD_HHMM.sql`；备份文件不提交仓库。
-- 禁止在业务代码中自动执行 DDL；禁止未经评审直接修改生产表结构。
-- 初始化后校验中文数据、菜单权限、管理员账号和基础字典。
+## 8. 发布与回滚
 
-## 5. 配置与密钥管理
+1. 发布：代码打 tag `vX.Y.Z` 并附 changelog；记录版本号、提交号、构建时间、发布人、变更内容、回滚版本、验证结果到发布台账（首次预发/生产发布前创建 `docs/release-ledger.md`）。
+2. 发布前：测试环境构建、单元/接口测试、权限与数据范围、逻辑删除、冒烟检查通过；预发验证通过后再灰度/全量。
+3. 回滚：以版本为单位，保留上一版本 jar、前端 `dist`、数据库备份和配置快照；目标 5 分钟内完成；数据库变更只增不改（新列可空/带默认值），禁止直接删改旧列语义；当前无 Flyway，SQL 脚本按版本管理，回滚前先备份。
+4. 发布后观察：`/business/health`、`/health`、错误率、核心接口耗时、AI 调用失败率、内容安全拦截量；异常即停止放量并回滚。
+5. 模型/提示词变更回滚时同时回退提示词与模型版本，避免新提示词配旧模型。
 
-| 配置 | 注入方式 | 要求 |
-|---|---|---|
-| `MYSQL_ROOT_PASSWORD` | 环境变量/部署平台密文变量 | 不写入仓库、镜像、文档；本地用 `Read-Host` |
-| `token.secret` | 外部配置/部署平台密文变量 | 仓库默认值仅用于本地；部署前替换为独立强密钥并定期轮换 |
-| Redis 密码 | 外部配置/环境变量 | 如启用认证，按环境注入；不写入仓库 |
-| 模型 API Key | 部署平台密文变量 | 只注入 AI 服务/后端，不进入前端 `VITE_*` |
-| 前端 `VITE_*` | 构建环境变量 | 只放公开配置，不放密钥 |
-| 数据库连接串 | 环境配置 | 按环境分离；不在代码中硬编码生产地址 |
+## 9. 公共资源与权限申请（团队登记）
 
-- 仓库只保留带占位符的配置模板；`.env`、`.env.*`（除模板）不提交。
-- 发布包内不包含真实密钥；日志不打印密钥、令牌、密码。
-- 人员变动或疑似泄露时立即轮换密钥，并记录处理时间、影响范围。
+| 资源 | 申请方式 |
+| :-- | :-- |
+| GitHub 仓库权限 | 管理员添加成员；`main` 开启分支保护 |
+| MySQL/Redis 测试实例 | 项目管理员登记分配；禁止私自连生产库 |
+| 对象存储 bucket / 上传目录 | 当前使用本地 `ruoyi.profile`；对象存储后续评审后由管理员维护 |
+| 第三方平台账号（微信小程序 AppID、短信、支付等） | 提申请由管理员开通并授权 |
+| 模型服务 API Key / 配额 | 由 B 申请，部署平台密文变量注入；不写入仓库/文档 |
+| 生产环境与数据访问 | 需审批，禁止私自连接 |
 
-## 6. 发布流程与版本
+> 密钥只在申请渠道一对一传递；发现泄露立即轮换并上报。
 
-1. 功能分支通过 PR 合入 `main`，至少 1 名非作者评审通过。
-2. 发布前在测试环境执行构建、单元/接口测试、权限与数据范围验证、冒烟检查。
-3. 生成唯一版本号，格式 `主版本.次版本.构建号`（例如 `1.0.0`），与代码提交、配置快照、模型版本绑定，记录到发布台账。
-4. 预发环境验证通过后，按灰度策略放量；观察错误率、时延、AI 调用失败率、内容安全拦截量。
-5. 发布记录包含：版本号、提交号、构建时间、发布人、变更内容、回滚版本、验证结果。
+## 10. 常见问题
 
-当前项目尚未建立正式发布台账；首次预发/生产发布前创建 `docs/release-ledger.md` 并填写。
-
-## 7. 回滚与故障处置
-
-- 回滚以版本为单位，保留上一版本 jar、前端 `dist`、数据库备份和配置快照；目标 5 分钟内完成回滚。
-- 数据库迁移必须向前兼容； destructive DDL 需单独评审并先备份。
-- 模型/提示词变更回滚时同时回退提示词与模型版本，避免新提示词配旧模型。
-- 故障分级：影响全量用户或数据安全立即回滚并上报；影响部分功能限时修复并降级；单点异常记录后例行处理。
-- 每次故障输出简短记录：现象、定位过程、处理动作、后续改进，纳入 bad case/复盘清单。
-
-## 8. 监控与健康检查
-
-- 本地/测试：`tests/smoke/health-check.ps1` 检查后端、前端、AI 服务；后端日志检查 `ERROR|Exception|Cannot enhance`。
-- 生产/预发至少监控：服务层（请求量、错误率、响应时延）、AI 层（调用成功率、超时率、token 消耗）、效果层（安全拦截量、无召回比例、异常输出样本）、资源层（CPU/内存/磁盘/Redis/MySQL 连接）。
-- 阈值按试运行数据设定，不拍脑袋；告警通道和责任人明确。
-- 关键接口健康检查：`/business/health`、`/health`、前端首页、登录接口。
-
-## 9. 上线检查清单
-
-| 检查项 | 通过标准 | 责任人 |
-|---|---|---|
-| 功能回归 | 核心场景全部通过，无阻断级缺陷 | C |
-| 权限与数据范围 | 管理员/普通角色/无权限角色 401/403、菜单、按钮、数据范围通过 | B/C |
-| 逻辑删除与审计 | 删除后列表/详情/关联/统计/导出不可见，审计字段完整 | B/C |
-| 效果对比 | AI 评估指标不低于发布前基线（模型上线时） | B |
-| 配置核对 | 生产配置与实际部署一致，密钥已注入，无默认密钥 | C |
-| 容量评估 | 按预估峰值核对并发、数据库、Redis、模型配额 | C/B |
-| 监控就绪 | 错误率、时延、调用量、AI 失败率告警已配置 | C |
-| 回滚预案 | 回滚版本与步骤已确认并演练一次 | A/C |
-| 文档同步 | README、deploy.md、agents.md、接口文档已更新 | A/B/C |
-| 仓库状态 | PR 已评审、`main` 保护开启、无未提交密钥 | A |
-
-## 10. GitHub 仓库设置清单
-
-GitHub 仓库已创建：`https://github.com/ltttt09/Recycle.git`（默认分支 `main`），并已完成首次推送；请项目负责人完成以下设置：
-
-1. 确认仓库 `Recycle` 默认分支为 `main`，按实训要求确认公开/私有。
-2. 将本地 `main` 推送为远端 `main`；推送前确认 `git status` 干净、无密钥和忽略目录。
-3. 开启 `main` 分支保护：禁止直接推送、禁止强推、禁止删除，合并请求至少 1 人评审通过。
-4. 添加组员 A/B/C 为开发者；按 `docs/modules-and-branches.md` 配置模块负责人。
-5. 开启 Pull Request 评审；涉及模块/分支变更的 PR 需 A 与对应模块负责人确认。
-6. 可选：接入 GitHub Actions 或本地脚本执行后端构建、前端构建、AI 测试和冒烟检查。
-7. 首次推送后记录远端地址、保护规则和评审记录到 `docs/modules-and-branches.md`。
+- **数据库中文乱码**：导入未带 `--default-character-set=utf8mb4` 或库/表字符集不是 `utf8mb4`；按第 2 节重新初始化并校验中文数据。
+- **后端启动失败**：检查 `MYSQL_ROOT_PASSWORD` 是否设置、MySQL/Redis 是否启动、8080 是否被占用；查看 `backend/logs/`。
+- **前端接口 404/跨域**：开发环境检查 Vite 代理 `/dev-api`；生产检查 Nginx `/prod-api/` 反向代理和 `VITE_APP_BASE_API`。
+- **端口占用**：后端 8080 / 前端 80 / AI 8000 / MySQL 3306 / Redis 6379；用 `netstat -ano` 或资源监视器排查。
+- **逻辑删除异常**：确认实体继承 `BaseEntity`、`@TableName(excludeProperty=...)`、`delFlag` 有 `@TableLogic`，表有 `del_flag CHAR(1)`；自定义 SQL/关联/导出必须显式加 `del_flag='0'`。
+- **数据范围不生效**：确认 Service 有 `@DataScope`、Mapper XML 使用 `${params.dataScope}`、当前用户不是管理员且角色状态正常；低权限账号验证。
+- **登录后接口 401**：检查 Redis 中 `login_tokens:<uuid>` 是否过期/被删、`Authorization: Bearer` 是否携带、`token.secret` 是否变化；禁用/删除用户不会自动踢旧会话，需删 Redis 会话。
+- **AI 服务不可用**：检查 `GET http://localhost:8000/health`、Python 虚拟环境和端口 8000；AI 调用由后端代理，前端不直连。
+- **代码生成后删除异常**：生成器默认可能是物理删除，按 `rules.md` 10.1 改为逻辑删除并补 `del_flag` 过滤后再提交。

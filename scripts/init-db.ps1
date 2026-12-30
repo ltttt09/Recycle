@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 $mysql = 'D:\MySQL\bin\mysql.exe'
-$sqlDir = 'D:\实训项目\backend\sql'
+$sqlDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'backend\sql'
 $db = 'ry-vue'
 $user = 'root'
 

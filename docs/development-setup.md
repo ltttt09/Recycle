@@ -4,7 +4,7 @@
 
 ## 1. 工作区
 
-- 根目录：`D:\实训项目`
+- 根目录：`D:\project17`
 - 基线文档：`docs/9.基于若依框架二次开发的学习与说明.docx`
 - 学习笔记：`docs/若依二次开发学习笔记.md`
 - 后端：`backend/`（RuoYi-Vue 3.9.3）
@@ -63,7 +63,7 @@
 
 - 已创建微信小程序原生骨架：`app.js`、`app.json`、`app.wxss`、`project.config.json`、`sitemap.json`、`pages/index/`、`utils/config.js`、`utils/request.js`。
 - 未使用 RuoYi-App 或其他现成框架。
-- 使用微信开发者工具导入 `D:\实训项目\miniprogram`；本地联调时勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
+- 使用微信开发者工具导入 `D:\project17\miniprogram`；本地联调时勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
 - 后端地址在 `miniprogram/utils/config.js` 中配置，默认 `http://localhost:8080`。
 
 ## 6. AI 服务准备
@@ -97,14 +97,14 @@ cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
 2. 设置环境变量 `MYSQL_ROOT_PASSWORD`（`application-druid.yml` 通过 `${MYSQL_ROOT_PASSWORD:password}` 读取，不要把真实密码写入文件）。
 3. 创建数据库 `ry-vue` 并导入 SQL：
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File "D:\实训项目\scripts\init-db.ps1"
+   powershell -NoProfile -ExecutionPolicy Bypass -File "D:\project17\scripts\init-db.ps1"
    ```
    脚本使用 `--default-character-set=utf8mb4` 并以原始文件重定向导入 `backend/sql/ry_20261117.sql` 与 `backend/sql/quartz.sql`，避免中文数据乱码。
 
 ### 8.3 后端
 
 ```powershell
-cd "D:\实训项目\backend"
+cd "D:\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
@@ -115,7 +115,7 @@ java -jar ruoyi-admin\target\ruoyi-admin.jar
 ### 8.4 前端
 
 ```powershell
-cd "D:\实训项目\frontend"
+cd "D:\project17\frontend"
 pnpm dev
 ```
 
@@ -126,7 +126,7 @@ pnpm dev
 ### 8.5 AI 服务
 
 ```powershell
-cd "D:\实训项目\ai"
+cd "D:\project17\ai"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -135,7 +135,7 @@ cd "D:\实训项目\ai"
 ### 8.6 冒烟检查
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\实训项目\tests\smoke\health-check.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\project17\tests\smoke\health-check.ps1"
 ```
 
 ## 9. 准备状态
@@ -166,12 +166,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "D:\实训项目\tests\smoke
 复核命令：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\实训项目\tests\smoke\health-check.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\project17\tests\smoke\health-check.ps1"
 curl.exe http://localhost:8080/business/health
 curl.exe http://localhost:8000/health
-git -C "D:\实训项目\backend" status --short
-git -C "D:\实训项目\frontend" status --short
-Get-Content "D:\实训项目\backend\logs\backend-console.log" | Select-String -Pattern "ERROR|Exception|Cannot enhance"
+git -C "D:\project17" status --short
+git -C "D:\project17" diff --stat
+Get-Content "D:\project17\backend\logs\backend-console.log" | Select-String -Pattern "ERROR|Exception|Cannot enhance"
 ```
 
 页面复核：浏览器打开 `http://127.0.0.1:80/`，用 admin 账号登录，左侧应显示“系统管理、系统监控、系统工具、若依官网”，用户管理列表 2 条。

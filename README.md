@@ -1,6 +1,7 @@
 # 再生资源回收智能识别与行情计价
 
-> 17组实训项目 · 基于 RuoYi-Vue / RuoYi-Vue3 的再生资源回收业务平台
+> 17组实训项目 · 基于 RuoYi-Vue / RuoYi-Vue3 的再生资源回收业务平台  
+> 项目根目录：`D:\project17` · GitHub：https://github.com/ltttt09/Recycle
 
 ## 1. 项目定位与业务目标
 
@@ -8,10 +9,36 @@
 
 项目当前处于环境搭建和规范建设阶段，尚未开始业务功能开发。所有开发以《基于若依框架二次开发的学习与说明》和本仓库规范为基线。
 
-## 2. 技术栈与固定版本
+## 2. 工程结构
+
+| 目录 | 说明 |
+| :-- | :-- |
+| `backend/` | RuoYi-Vue 3.9.3 后端多模块工程，新增业务模块 `ruoyi-business` |
+| `frontend/` | RuoYi-Vue3 3.9.3 管理端（Vue 3 + Vite + Element Plus + TypeScript） |
+| `miniprogram/` | 微信小程序原生端（现场采集、拍照上传、结果查看） |
+| `ai/` | Python + FastAPI AI 服务（识别/计价辅助，后端代理调用） |
+| `docs/` | 规范、设计、评审、报告和 ADR |
+| `scripts/` | 本地初始化、构建辅助脚本 |
+| `tests/` | 接口、端到端、冒烟测试 |
+| `deploy/` | 部署模板与部署说明（当前仅 README，待补充） |
+
+## 3. 后端模块规划
+
+| 模块 | 说明 |
+| :-- | :-- |
+| `ruoyi-admin`（若依原有） | 后台管理系统 Web 入口，不植入新业务 |
+| `ruoyi-common`（若依原有） | 公共工具、常量、实体基类、统一响应、缓存等 |
+| `ruoyi-framework`（若依原有） | 安全、JWT、数据范围、Web 配置等框架能力 |
+| `ruoyi-system`、`ruoyi-quartz`、`ruoyi-generator`（若依原有） | 系统管理、定时任务、代码生成；只维护不植入业务 |
+| `ruoyi-business`（自建） | 新增业务唯一落点：Controller、Service、Mapper、DAO、Domain、VO、Config；已接入 MyBatis-Plus 3.5.19 与逻辑删除 |
+| `ruoyi-ai`（如后续新建） | AI 相关独立模块，需先走模块评审；当前 AI 能力在 `ai/` 服务中，由后端代理调用 |
+
+> 规则：新业务一律放在 `ruoyi-business`，不直接修改若依原有模块源码；根 `pom.xml` 的 `modules` 和 `ruoyi-admin/pom.xml` 的依赖只做最小追加。认证复用若依 `SysLoginService` / `TokenService` / JWT，不新建独立认证模块。
+
+## 4. 固定版本
 
 | 端 | 技术 | 固定版本 / 基线 |
-|---|---|---|
+| :-- | :-- | :-- |
 | 后端 | RuoYi-Vue | 3.9.3，上游 commit `e7e155063cfd8d6993625835b5bd3910260cc981` |
 | 后端 | Spring Boot / JDK | Spring Boot 4.1.2，JDK 17+ |
 | 后端 | MyBatis-Plus | 3.5.19（`mybatis-plus-spring-boot4-starter`） |
@@ -24,41 +51,11 @@
 
 版本不得擅自升级；确需升级时，先提交评审并同步更新本表、`docs/development-setup.md` 和部署说明。
 
-## 3. 仓库与目录结构
+## 5. 快速开始
 
-项目采用 GitHub monorepo（单仓库多模块）管理。仓库名为 `Recycle`（https://github.com/ltttt09/Recycle），默认分支 `main`；本地 `main` 基线和 `docs/project-norms` 规范分支已推送到该仓库，规范分支待评审。模块与分支评审稿见 [docs/modules-and-branches.md](docs/modules-and-branches.md)。
+以下命令在 Windows PowerShell 7+ 中执行，默认工作目录为项目根目录 `D:\project17`。
 
-```text
-.
-├─ README.md                    项目入口
-├─ rules.md                     开发硬约束
-├─ agents.md                    AI 资产台账
-├─ deploy.md                    部署与环境规范
-├─ docs/                        规范、设计、验收和报告
-├─ backend/                     RuoYi-Vue 后端 + ruoyi-business 业务模块
-├─ frontend/                    RuoYi-Vue3 管理端
-├─ miniprogram/                 微信小程序原生端
-├─ ai/                          Python + FastAPI AI 服务
-├─ scripts/                     本地初始化、构建辅助脚本
-├─ tests/                       接口、端到端与冒烟测试
-└─ deploy/                      部署模板与环境变量示例（按需补充）
-```
-
-目录职责：
-
-- `backend/ruoyi-business/`：新增业务代码唯一落点，Controller、Service、Mapper、DAO、Domain、VO 均放本模块；不修改 RuoYi 自带模块源码。
-- `frontend/src/views/<业务域>/`、`src/api/<业务域>/`、`src/types/`：新增业务页面、接口和类型；不往 `views/system`、`api/system` 塞新业务。
-- `miniprogram/pages/<业务域>/`：小程序业务页面；`utils/request.js` 统一请求。
-- `ai/app/`：AI 服务接口、编排、提示词和评估资产；提示词与模型参数在 `agents.md` 登记。
-- `docs/`：规范、设计、评审、测试和验收材料；`docs/reports/` 存放需求调研/分析报告。
-
-上游版本记录：`backend/` 来自 RuoYi-Vue 3.9.3，`frontend/` 来自 RuoYi-Vue3 3.9.3（typescript 分支）。原独立克隆的 git 元数据已备份到工作区外，上游 commit 见 `docs/development-setup.md`。
-
-## 4. 本地启动步骤
-
-以下命令在 Windows PowerShell 7+ 中执行，默认工作目录为仓库根目录 `D:\实训项目`。
-
-### 4.1 环境准备
+### 5.1 环境准备
 
 - JDK 17+（本机 `D:\jdk`）
 - Maven 3.6.3（本机 `D:\apache-maven-3.6.3\apache-maven-3.6.3`）
@@ -67,7 +64,7 @@
 - MySQL 8.0（服务名 `MySQL80`）
 - Redis（本机 `C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100`）
 
-### 4.2 启动 Redis
+### 5.2 启动 Redis
 
 ```powershell
 cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
@@ -76,7 +73,7 @@ cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
 
 验证：另开终端执行 `redis-cli ping`，返回 `PONG`。
 
-### 4.3 初始化 MySQL
+### 5.3 初始化 MySQL
 
 1. 启动 MySQL 服务（需要管理员权限）：
    ```powershell
@@ -93,10 +90,10 @@ cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
 
 脚本使用 `--default-character-set=utf8mb4` 导入 `backend/sql/*.sql`，目标库为 `ry-vue`。
 
-### 4.4 启动后端
+### 5.4 启动后端
 
 ```powershell
-cd "D:\实训项目\backend"
+cd "D:\project17\backend"
 $env:JAVA_HOME = "D:\jdk"
 & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
 java -jar ruoyi-admin\target\ruoyi-admin.jar
@@ -104,20 +101,20 @@ java -jar ruoyi-admin\target\ruoyi-admin.jar
 
 验证：`GET http://localhost:8080/business/health` 返回 `{"msg":"ruoyi-business ok","code":200}`。
 
-### 4.5 启动管理端
+### 5.5 启动管理端
 
 ```powershell
-cd "D:\实训项目\frontend"
+cd "D:\project17\frontend"
 pnpm install
 pnpm dev
 ```
 
 默认开发端口 80，代理 `/dev-api` 到 `http://localhost:8080`。验证：`http://127.0.0.1:80/` 返回 200，`GET http://127.0.0.1:80/dev-api/business/health` 返回业务健康检查结果。
 
-### 4.6 启动 AI 服务
+### 5.6 启动 AI 服务
 
 ```powershell
-cd "D:\实训项目\ai"
+cd "D:\project17\ai"
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -125,13 +122,13 @@ python -m venv .venv
 
 验证：`GET http://localhost:8000/health` 返回 `{"status":"ok","service":"recycle-ai"}`。
 
-### 4.7 启动小程序端
+### 5.7 启动小程序端
 
-1. 使用微信开发者工具导入 `D:\实训项目\miniprogram`。
+1. 使用微信开发者工具导入 `D:\project17\miniprogram`。
 2. 本地联调时勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”。
 3. 修改 `miniprogram/utils/config.js` 的 `BASE_URL` 为后端地址；真机调试需使用局域网地址或已备案 HTTPS 域名。
 
-### 4.8 冒烟检查
+### 5.8 冒烟检查
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\smoke\health-check.ps1"
@@ -139,10 +136,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\smoke\health-check.
 
 脚本检查后端、前端、AI 服务健康状态，全部通过输出 `all checks passed`。
 
-## 5. 环境变量与配置项
+> 当前未配置 Docker Compose / 一键部署脚本；如后续引入容器化，按 `deploy.md` 补充，不把模板命令当成现有能力。
+
+## 6. 环境变量与配置项
 
 | 名称 | 位置 | 作用 | 必填 | 默认值 / 说明 |
-|---|---|---|---|---|
+| :-- | :-- | :-- | :-- | :-- |
 | `MYSQL_ROOT_PASSWORD` | 后端运行环境 | `application-druid.yml` 读取的数据库密码 | 是 | 不写入仓库；本地用 `Read-Host` 临时设置 |
 | `JAVA_HOME` | 后端构建环境 | 指定 JDK 17+ | 是 | 本机 `D:\jdk` |
 | `VITE_APP_TITLE` | `frontend/.env.*` | 页面标题 | 是 | 各环境保持一致 |
@@ -154,9 +153,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\smoke\health-check.
 | `spring.data.redis.port` | 后端配置 | Redis 端口 | 否 | 6379 |
 | `BASE_URL` | `miniprogram/utils/config.js` | 小程序后端地址 | 是 | 本地 `http://localhost:8080`；真机需局域网/HTTPS |
 
-AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名、温度、超时等参数在模型选型后按 `agents.md` 和 `deploy.md` 登记，不得写死在代码中。
+AI 服务当前仅提供健康检查；模型服务地址、密钥、模型名、温度、超时等参数在模型选型后按 `agents.md` 和 `deploy.md` 登记，不得写死在代码中。
 
-## 6. 验收目标
+## 7. 验收目标
 
 - **功能范围**：回收批次登记、图片/视频采集、AI 识别、人工复核、行情计价、结果查询；管理端与小程序端主链路可演示。
 - **权限与安全**：管理员、普通业务角色、无权限角色三类账号的 401/403、菜单权限、按钮权限、数据范围、逻辑删除和审计字段验证通过。
@@ -164,32 +163,38 @@ AI 服务当前仅提供健康检查，模型服务地址、密钥、模型名�
 - **工程验收**：后端打包启动、前端 `pnpm build:prod`、AI `pytest`、冒烟脚本全部通过；GitHub 仓库评审、分支保护和提交记录可追溯。
 - **演示场景**：管理端创建批次 → 小程序拍照上传 → AI 返回识别结果 → 管理端人工复核 → 行情计价 → 查询结果。
 
-## 7. 规范与文档索引
+## 8. 文档导航
 
 | 文档 | 内容 |
-|---|---|
-| [rules.md](rules.md) | 编码、Git 与评审、接口、配置、安全、提交门禁 |
-| [agents.md](agents.md) | Agent、提示词、模型参数、检索、评估与 bad case 台账 |
-| [deploy.md](deploy.md) | 环境划分、构建发布、配置密钥、回滚、上线检查 |
-| [docs/modules-and-branches.md](docs/modules-and-branches.md) | 项目模块、GitHub 分支方案与评审记录 |
-| [docs/backend-development.md](docs/backend-development.md) | 后端模块、实体、接口、权限、数据范围、逻辑删除规范 |
-| [docs/frontend-development.md](docs/frontend-development.md) | 管理端与小程序目录、路由、权限、请求、组件规范 |
-| [docs/theme-and-i18n.md](docs/theme-and-i18n.md) | 全端主题、颜色、字体、暗黑模式、多语言设计规范 |
-| [docs/development-setup.md](docs/development-setup.md) | 本机环境准备与验收记录 |
-| [docs/若依二次开发学习笔记.md](docs/若依二次开发学习笔记.md) | 若依二次开发学习笔记 |
+| :-- | :-- |
+| `rules.md` | 开发规范（模块、实体与表、数据权限、命名、接口、错误码、安全、事务、测试、协作等，唯一强制规范） |
+| `deploy.md` | 部署文档（环境、本地/生产、配置密钥、发布回滚、常见问题） |
+| `agents.md` | AI 资产台账（Agent、提示词、模型参数、检索、评估与 bad case） |
+| `docs/architecture.md` | 架构总览：模块依赖、请求链路、机制速查 |
+| `docs/pr-checklist.md` | PR Review 检查清单 |
+| `docs/adr/` | 架构决策记录（主键、文件存储、缓存一致性） |
+| `docs/backend-development.md` | 后端开发规范（模块、实体、接口、权限、逻辑删除） |
+| `docs/frontend-development.md` | 管理端与小程序开发规范 |
+| `docs/theme-and-i18n.md` | 全端主题与多语言设计规范 |
+| `docs/modules-and-branches.md` | 项目模块、GitHub 分支方案与评审记录 |
+| `docs/development-setup.md` | 本机环境准备与验收记录 |
+| `docs/若依二次开发学习笔记.md` | 若依二次开发学习笔记 |
 
-## 8. 当前状态
+## 9. 当前状态
 
 - [x] 后端 RuoYi-Vue 3.9.3、管理端 RuoYi-Vue3 3.9.3、小程序原生骨架、AI FastAPI 骨架已初始化。
 - [x] `ruoyi-business` 模块、MyBatis-Plus 3.5.19、逻辑删除、健康检查已接入并验证。
 - [x] MySQL、Redis、后端 8080、前端 80、AI 8000 本地联调通过。
-- [x] 工作区已初始化为 Git monorepo，`main` 为基线分支；GitHub 仓库 `https://github.com/ltttt09/Recycle` 已创建，`main` 与 `docs/project-norms` 分支已推送，规范稿待评审。
+- [x] 项目根目录已按经理要求统一为 `D:\project17`，前后端、小程序、AI、文档、脚本、测试全部在根目录下。
+- [x] GitHub 仓库 `https://github.com/ltttt09/Recycle` 已创建，`main` 与 `docs/project-norms` 分支已推送。
+- [x] 已复制经理提供的 `documents` 规则模板，并按本项目实际完成规则文档适配（README、rules、deploy、architecture、pr-checklist、ADR）。
 - [ ] 模块与分支方案评审通过并合并到 `main`。
 - [ ] 首个业务功能开发（按需求分析报告和接口设计推进）。
 
-## 9. 协作与评审
+## 10. 协作与评审
 
 - 主分支 `main` 保持随时可发布，禁止直接推送；所有改动通过 GitHub Pull Request 合入。
 - 功能分支从 `main` 拉出，命名 `feature/<模块>-<简述>`，生命周期不超过 3 天；修复用 `fix/<模块>-<简述>`，文档用 `docs/<主题>`。
 - 合并请求至少 1 名非作者成员评审通过；涉及模块边界、权限、数据库、部署或公共接口的改动，需项目负责人和对应模块负责人共同确认。
-- 提交信息使用 `feat|fix|refactor|docs|test|chore: 说明`；禁止提交密钥、真实用户数据、`node_modules`、`target`、`.venv` 和本地日志。
+- 提交信息使用 `type(scope): 描述`，type 取 `feat|fix|refactor|docs|test|chore`；禁止提交密钥、真实用户数据、`node_modules`、`target`、`.venv` 和本地日志。
+- 分支保护与评审要求见 `docs/modules-and-branches.md` 和 `docs/pr-checklist.md`。
