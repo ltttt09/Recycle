@@ -235,7 +235,7 @@ cd "D:\实训项目\project17\ai"
 
 ```text
 请直接执行以下启动操作：
-1. 如果还没有项目，先克隆 https://github.com/ltttt09/Recycle.git，并进入项目根目录；如果已有项目，切换到 develop 分支并拉取最新代码。
+1. 如果还没有项目，先执行 git clone -b develop https://github.com/ltttt09/Recycle.git 并进入项目根目录；如果已有项目，先执行 git checkout develop 再执行 git pull 拉取最新代码。
 2. 阅读根目录 AGENTS.md、VERIFY.md、README.md、rules.md、deploy.md，以及 docs/architecture.md、docs/pr-checklist.md、docs/adr/ 下所有文件。
 3. 按 VERIFY.md 检查本地环境：JDK、Maven、Node/pnpm、Python、MySQL、Redis；启动 Redis、后端、前端和 AI 服务，逐项执行 VERIFY.md 的检验命令。
 4. 不要先修改业务代码，先汇报：当前分支、环境检查结果、VERIFY.md 哪些通过、哪些未通过、阻塞原因。
