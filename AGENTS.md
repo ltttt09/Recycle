@@ -17,6 +17,7 @@
   - `hotfix/<简述>`：紧急修复，从 `master` 拉出，修复后同时合回 `master` 和 `develop`
 - 提交格式：`type(scope): 描述`，`type` 使用 `feat / fix / refactor / docs / chore / test`
 - 所有合并通过 Pull Request，至少 1 名非作者 Review，并按 `docs/pr-checklist.md` 逐项检查。
+- 自动检查：`.github/workflows/verify.yml` 会在 PR 和推送到 `develop`/`master` 时运行 `backend`、`frontend`、`ai` 三个检查；合并前要求这三个检查通过。
 - 禁止提交密码、密钥、真实用户数据、`node_modules`、`target`、`.venv`、`dist`、日志和本地 `.env`。
 
 > 说明：GitHub 默认分支已切到 `master`，日常开发从 `develop` 拉功能分支。分支保护只限制直接 push `master`/`develop`，组员可以正常 push `feature/*` 分支后发起 PR；PR 阶段用 CI（后端构建、前端构建、AI pytest）、AI 检查和 B/C 交叉 Review 检查，项目经理按 `VERIFY.md` 和 `docs/pr-checklist.md` 核对结果和证据，不必逐行读代码。

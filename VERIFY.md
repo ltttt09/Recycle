@@ -266,6 +266,7 @@ git ls-remote --heads origin
 - [ ] 提交信息符合 `type(scope): 描述`
 - [ ] 没有提交密钥、密码、真实数据、`node_modules`、`target`、`.venv`、`dist`
 - [ ] PR 合并前按 `docs/pr-checklist.md` 检查
+- [ ] GitHub Actions `Verify` 工作流运行通过，`backend`、`frontend`、`ai` 三个检查均为绿色
 
 ## 7. 本次实测记录（2026-12-30）
 
