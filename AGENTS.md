@@ -7,7 +7,7 @@
 
 ## 1. 项目根目录与仓库
 
-- 项目根目录：`D:\实训项目\project17`
+- 项目根目录：仓库根目录（文件夹名建议 `project17`；本机示例 `D:\实训项目\project17`，组员设备路径可以不同，所有命令都在仓库根目录执行）
 - GitHub 仓库：`https://github.com/ltttt09/Recycle.git`
 - 当前分支策略按经理模板执行：
   - `master`：发布分支，受保护，禁止直接推送和强推
@@ -44,7 +44,7 @@ project17/
 └── ai/                        # Python FastAPI AI 服务
 ```
 
-说明：`D:\实训项目\docs\`、`D:\实训项目\scripts\`、`D:\实训项目\tests\`、`D:\实训项目\deploy\` 是外层内部工作资料，不在 `project17` 仓库内；`project17` 只保留经理要求放入的项目和规则文档。
+说明：项目经理本机外层的 `docs/`、`scripts/`、`tests/`、`deploy/` 是内部工作资料，不在仓库内；组员只需使用 `project17` 仓库内容。
 
 ## 3. 后端结构与强制约定
 
@@ -163,12 +163,12 @@ project17/
 
 ### 6.1 环境版本
 
-- JDK 17+（本机示例：`D:\jdk`）
-- Maven 3.9+（本机示例：`D:\apache-maven-3.6.3\apache-maven-3.6.3`）
+- JDK 17+（按自己环境安装，配置 `JAVA_HOME`）
+- Maven 3.9+（按自己环境安装，确保 `mvn` 可用）
 - Node.js 22+、pnpm 10+
 - Python 3.13+（AI 服务使用 `ai/.venv`）
 - MySQL 8.0（数据库名 `ry-vue`，本机服务名 `MySQL80`）
-- Redis 5+（本机示例：`C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100`）
+- Redis 5+（按自己环境安装，确保 `redis-server` 和 `redis-cli` 可用）
 - 端口：后端 `8080`、前端 `80`、AI `8000`、MySQL `3306`、Redis `6379`
 
 ### 6.2 环境变量
@@ -183,50 +183,50 @@ project17/
    ```powershell
    Start-Service MySQL80
    ```
-2. 启动 Redis：
+2. 启动 Redis（进入自己本机 Redis 安装目录）：
    ```powershell
-   cd "C:\Users\suann\Desktop\Personage\Study\javaweb\Redis-x64-3.2.100"
    .\redis-server.exe redis.windows.conf
    ```
    验证：`redis-cli ping` 返回 `PONG`。
 3. 初始化数据库（首次）：
    - 使用 `--default-character-set=utf8mb4` 导入 `backend/sql/` 下的若依基线脚本到 `ry-vue`
    - 启动后端后 Flyway 自动执行 `backend/ruoyi-admin/src/main/resources/db/migration/` 下迁移
-4. 启动后端：
+4. 启动后端（在项目根目录执行）：
    ```powershell
-   cd "D:\实训项目\project17\backend"
-   $env:JAVA_HOME = "D:\jdk"
-   & "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
+   cd backend
+   $env:JAVA_HOME = "<你的 JDK 路径>"
+   mvn -pl ruoyi-admin -am package -DskipTests
    java -jar ruoyi-admin\target\ruoyi-admin.jar
    ```
    验证：`GET http://localhost:8080/app/v1/health` 返回 `ruoyi-business ok`。
-5. 启动管理端：
+5. 启动管理端（在项目根目录执行）：
    ```powershell
-   cd "D:\实训项目\project17\frontend"
+   cd frontend
    pnpm install
    pnpm dev
    ```
-6. 启动 AI 服务：
+6. 启动 AI 服务（在项目根目录执行）：
    ```powershell
-   cd "D:\实训项目\project17\ai"
+   cd ai
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
    验证：`GET http://localhost:8000/health` 返回 `{"status":"ok","service":"recycle-ai"}`。
-7. 小程序：用微信开发者工具导入 `D:\实训项目\project17\miniprogram`，修改 `miniprogram/utils/config.js` 的 `BASE_URL`。
+7. 小程序：用微信开发者工具导入项目根目录下的 `miniprogram`，修改 `miniprogram/utils/config.js` 的 `BASE_URL`。
 
 ### 6.4 构建与测试命令
 
+以下命令均在项目根目录执行：
 ```powershell
 # 后端构建
-cd "D:\实训项目\project17\backend"
-& "D:\apache-maven-3.6.3\apache-maven-3.6.3\bin\mvn.cmd" -pl ruoyi-admin -am package -DskipTests
+cd backend
+mvn -pl ruoyi-admin -am package -DskipTests
 
 # 前端构建
-cd "D:\实训项目\project17\frontend"
+cd ..\frontend
 pnpm build:prod
 
 # AI 测试
-cd "D:\实训项目\project17\ai"
+cd ..\ai
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -236,7 +236,7 @@ cd "D:\实训项目\project17\ai"
 
 ```text
 请直接执行以下启动操作：
-1. 如果还没有项目，先执行 git clone -b develop https://github.com/ltttt09/Recycle.git 并进入项目根目录；如果已有项目，先执行 git checkout develop 再执行 git pull 拉取最新代码。
+1. 如果还没有项目，先在你想放项目的目录执行 git clone -b develop https://github.com/ltttt09/Recycle.git project17，然后进入 project17 根目录；如果已有项目，先执行 git checkout develop 再执行 git pull 拉取最新代码。所有后续命令都在 project17 根目录执行。
 2. 阅读根目录 AGENTS.md、VERIFY.md、README.md、rules.md、deploy.md，以及 docs/architecture.md、docs/pr-checklist.md、docs/adr/ 下所有文件。
 3. 按 VERIFY.md 检查本地环境：JDK、Maven、Node/pnpm、Python、MySQL、Redis；启动 Redis、后端、前端和 AI 服务，逐项执行 VERIFY.md 的检验命令。
 4. 不要先修改业务代码，先汇报：当前分支、环境检查结果、VERIFY.md 哪些通过、哪些未通过、阻塞原因。
